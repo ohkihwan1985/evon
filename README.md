@@ -48,7 +48,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 - `HeroSlider` — 대표 전기차 3종(Model Y 주니퍼 · Model Y RWD · Model Y 롱레인지) 자동/수동 슬라이드. 주행 영상 재생, `prefers-reduced-motion`이면 사진으로 대체
 - `TrustStrip` — 기본 조건 4개(Model Y 3대 · 연 2만km 기준 · 보증금 1개월 · 3개월 이후 반납/교체)
-- `Catalog` — 정렬(추천순/낮은 가격순/높은 가격순/짧은 주행거리순) · 칩(전체/새로 입고) · 월 구독료 범위(120만 미만/120~130만/130만 이상)
+- `Catalog` — 정렬(추천순/낮은 가격순/높은 가격순/짧은 주행거리순) · 칩(전체/새로 입고) · 월 구독료 범위(100만 미만/100~110만/110만 이상)
 - `CarCard` — **전 3대 전기차 주행 영상 카드**(`CAR_VIDEOS`의 `.mp4` → HEAD 200이면 `<video autoPlay muted loop playsInline poster>`, 미니앱은 `.gif` 대체), 차량 기본 정보(연식·주행거리·승차 인원) + 세금계산서 발행 태그, 찜 하트 토글(localStorage), `새로 입고` 뱃지
 - `Gallery` — 상세 이미지 슬라이더(화살표·썸네일·키보드 ←/→)
 - `MileagePlans` — 연간 약정 주행거리(2만~4만km, 초과 1km당 250원) 선택. 고른 거리에 따라 상세·하단 바·신청서의 월 구독료와 보증금이 함께 바뀜. 요금표는 `src/data/mileage.js`
@@ -65,7 +65,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 ## 데이터 (`src/data/cars.js`)
 
-- 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 139만 · Model Y 롱레인지(2024) 123만 · Model Y RWD 119만 (월 119~139만 원 **부가세 포함**, 내연기관·하이브리드 없음)
+- 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 119만 · Model Y 롱레인지(2024) 109만 · Model Y RWD 99만 (월 99~119만 원 **부가세 포함**, 내연기관·하이브리드 없음)
 - 공통 조건: 연 2만km 기준(약정 거리별 요금) · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
 - 이용 예시(`USE_CASES`): 개인·가족·개인사업자·법인 상황별 가상 예시 6건
 - 배송 시작일은 `오늘 + 차량별 리드타임(영업일)` 으로 계산 (`src/lib/format.js`의 `earliestDelivery`)

@@ -33,7 +33,7 @@ export const CARS = [
     fuel: 'EV',
     year: 2025,
     km: 6200,
-    monthly: 139,
+    monthly: 119,
     isNew: true,
     recommended: 1,
     seats: 5,
@@ -58,7 +58,7 @@ export const CARS = [
     fuel: 'EV',
     year: 2024,
     km: 21300,
-    monthly: 123,
+    monthly: 109,
     isNew: false,
     recommended: 2,
     seats: 5,
@@ -83,14 +83,14 @@ export const CARS = [
     fuel: 'EV',
     year: 2023,
     km: 32400,
-    monthly: 119,
+    monthly: 99,
     isNew: false,
     recommended: 3,
     seats: 5,
     color: '미드나이트 실버',
     engine: '후륜구동 싱글모터',
     range: 350,
-    tagline: '월 119만 원부터 시작하는 전기 SUV. 부담 없이 전동화 첫걸음.',
+    tagline: '월 99만 원부터 시작하는 전기 SUV. 부담 없이 전동화 첫걸음.',
     deliveryLeadDays: 5,
     minDriverAge: 26,
     images: [IMG('tesla-model-y-rwd-1')],
@@ -128,11 +128,11 @@ export const HERO_COPY = {
   },
   'tesla-model-y-rwd': {
     kicker: '2023년형 · 가장 낮은 월 구독료',
-    headline: ['월 119만 원으로 시작하는', 'Model Y RWD'],
+    headline: ['월 99만 원으로 시작하는', 'Model Y RWD'],
     sub: '자동차세·정비·소모품까지 한 계약으로. 3개월 이후에는 위약금 없이 반납하거나 다른 Model Y로 바꿀 수 있어 첫 전기차로 부담이 적습니다.',
   },
   'tesla-model-y-lr': {
-    kicker: '2024년형 · 월 123만 원',
+    kicker: '2024년형 · 월 109만 원',
     headline: ['온 가족이 편하게 타는', 'Model Y 롱레인지'],
     sub: '보증금 1개월·수도권 무료 탁송. 국내 인증 기준 1회 충전 468km(19인치 휠) 전기 SUV로, 가족 나들이부터 사업자·법인 세금계산서 발행까지 함께 안내합니다.',
   },
@@ -144,9 +144,9 @@ export const BRAND_KO = {
 
 export const PRICE_RANGES = [
   { key: 'all', label: '전체', min: 0, max: Infinity },
-  { key: 'under120', label: '120만 원 미만', min: 0, max: 120 },
-  { key: '120to130', label: '120~130만 원', min: 120, max: 130 },
-  { key: 'over130', label: '130만 원 이상', min: 130, max: Infinity },
+  { key: 'under100', label: '100만 원 미만', min: 0, max: 100 },
+  { key: '100to110', label: '100~110만 원', min: 100, max: 110 },
+  { key: 'over110', label: '110만 원 이상', min: 110, max: Infinity },
 ]
 
 export const CATEGORY_CHIPS = [
