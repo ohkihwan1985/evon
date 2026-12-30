@@ -65,7 +65,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 ## 데이터 (`src/data/cars.js`)
 
-- 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 139만 · Model Y 롱레인지(2024) 123만 · Model Y RWD 119만 (월 119~139만 원 **부가세 포함**, 내연기관·하이브리드 없음)
+- 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 139만 · Model Y 롱레인지(2024) 123만 · Model Y RWD 119만 (월 119~139만 원 **부가세 포함**, 내연기관·하이브리드 없음)
 - 공통 조건: 주행거리 무제한 · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
 - 이용 예시(`USE_CASES`): 개인·가족·개인사업자·법인 상황별 가상 예시 6건
 - 배송 시작일은 `오늘 + 차량별 리드타임(영업일)` 으로 계산 (`src/lib/format.js`의 `earliestDelivery`)
@@ -75,7 +75,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 | 차량 | 값 | 확인한 자료 |
 | --- | --- | --- |
-| Model Y 주니퍼 롱레인지 2025 | 500km | [위키트리(환경부 인증시스템 인용)](https://www.wikitree.co.kr/articles/1022742). 배터리가 84.7kWh로 바뀐 이후 사양은 [무공해차 통합누리집](https://ev.or.kr/nportal/buySupprt/initSubsidyTargetVehicleAction.do)에 523km |
+| Model Y 주니퍼 RWD 2025 | 400km | 상온 복합, 저온 302km — [위키트리(환경부 인증시스템 인용)](https://www.wikitree.co.kr/articles/1022742) |
 | Model Y 롱레인지 2024 | 468km | 19인치 휠, 20인치는 432km — [오토트리뷴(KENCIS 인용)](https://www.autotribune.co.kr/news/articleView.html?idxno=16907) |
 | Model Y RWD 2023 | 350km | [ZDNet Korea](https://zdnet.co.kr/view/?no=20230818143630) |
 

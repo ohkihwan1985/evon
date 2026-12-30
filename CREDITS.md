@@ -1,6 +1,6 @@
 # EV:ON 이미지·영상 출처
 
-## 테슬라 Model Y 주니퍼 롱레인지 (2025 Model Y / Juniper, 펄 화이트)
+## 테슬라 Model Y 주니퍼 (2025 Model Y / Juniper, 펄 화이트)
 
 실차 사진 3장 — **Dllu (dllu)**, CC BY-SA 4.0, Wikimedia Commons
 
