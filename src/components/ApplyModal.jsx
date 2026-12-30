@@ -129,7 +129,7 @@ export default function ApplyModal({ car, open, onClose }) {
     >
       <ModalHeader
         titleId="apply-title"
-        title={step === 'done' ? '신청 완료' : 'MY GARAGE 구독 신청'}
+        title={step === 'done' ? '신청 완료' : 'EV:ON 구독 신청'}
         subtitle={step === 'done' ? '아래 내용으로 접수되었습니다.' : '전용 매니저가 영업일 1일 이내에 연락드립니다.'}
         onClose={onClose}
       />
@@ -367,7 +367,7 @@ export default function ApplyModal({ car, open, onClose }) {
 
           <div className="mt-5 rounded-2xl border border-line bg-mist/60 p-4 text-[13px]">
             <div className="flex items-center justify-between">
-              <span className="text-ink-soft">월 구독료</span>
+              <span className="text-ink-soft">월 구독료 (부가세 포함)</span>
               <span className="font-bold">월 {man(car.monthly)}</span>
             </div>
             <div className="mt-1.5 flex items-center justify-between">
@@ -397,7 +397,7 @@ export default function ApplyModal({ car, open, onClose }) {
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/25 ring-4 ring-brand-soft">
             <IconCheck className="h-8 w-8" />
           </div>
-          <h3 className="mt-4 text-xl font-extrabold tracking-tight">MY GARAGE 구독 신청이 접수되었습니다</h3>
+          <h3 className="mt-4 text-xl font-extrabold tracking-tight">EV:ON 구독 신청이 접수되었습니다</h3>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             전용 매니저가 <strong className="font-bold text-ink">영업일 1일 이내</strong>에
             <br />
@@ -431,7 +431,7 @@ export default function ApplyModal({ car, open, onClose }) {
                 <dd className="font-semibold">{created?.region}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-soft">월 구독료 · 보증금</dt>
+                <dt className="text-ink-soft">월 구독료(부가세 포함) · 보증금</dt>
                 <dd className="font-semibold">
                   {man(created?.monthly || 0)} · {man(created?.monthly || 0)}
                 </dd>

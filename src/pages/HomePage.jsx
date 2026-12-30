@@ -23,7 +23,7 @@ export default function HomePage() {
       <section id="faq" className="scroll-mt-20 bg-mist py-14 sm:py-20">
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">FAQ</p>
+            <p className="text-xs font-bold text-brand">FAQ</p>
             <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
               자주 묻는 질문
             </h2>
@@ -43,13 +43,13 @@ export default function HomePage() {
           <div className="relative overflow-hidden rounded-[28px] bg-obsidian text-white ring-1 ring-titanium/50">
             <div className="grid lg:grid-cols-12">
               <div className="px-6 py-10 sm:px-10 sm:py-12 lg:col-span-7 lg:px-12 lg:py-14">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-bright">
-                  EV rotation · 3 months
+                <p className="text-[11px] font-bold text-brand-bright">
+                  3개월마다 새 차로
                 </p>
                 <h2 className="mt-3 text-[28px] font-extrabold leading-tight tracking-tight sm:text-[36px]">
-                  차량은 고정하지 않습니다.
+                  한 대에 묶이지 마세요.
                   <br />
-                  3개월마다 전기차를 바꿔 타세요.
+                  3개월 뒤엔 바꿔 타도 됩니다.
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/65 sm:text-[15px]">
                   개인·개인사업자·법인 모두 같은 조건 — 주행거리 무제한 · 전용 매니저 탁송 · 보증금 1개월.
@@ -65,12 +65,12 @@ export default function HomePage() {
                     차량 둘러보기
                     <IconArrowRight className="h-5 w-5" />
                   </button>
-                  <span className="text-xs text-white/45">전기차 6대 라인업 · 수도권 무료 탁송</span>
+                  <span className="text-xs text-white/45">테슬라 Model Y 3대 · 수도권 무료 탁송</span>
                 </div>
               </div>
               <div className="relative min-h-[190px] lg:col-span-5">
                 <img
-                  src={IMG('life-highway')}
+                  src={IMG('tesla-model-y-juniper-3')}
                   alt=""
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover"

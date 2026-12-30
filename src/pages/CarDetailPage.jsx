@@ -78,6 +78,7 @@ export default function CarDetailPage() {
     ['주행거리', km(car.km)],
     ['에너지', car.fuel === 'EV' ? '전기 (EV)' : car.fuel],
     ['파워트레인 · 트림', car.engine],
+    ['1회 충전 (국내 인증)', `${car.range}km${car.rangeNote ? ` · ${car.rangeNote}` : ''}`],
     ['승차 인원', `${car.seats}인승`],
     ['색상', car.color],
   ]
@@ -94,7 +95,7 @@ export default function CarDetailPage() {
           </Link>
           <span aria-hidden="true">/</span>
           <Link to="/#catalog" className="hover:text-ink">
-            차량 라인업
+            차량 보기
           </Link>
           <span aria-hidden="true">/</span>
           <span className="font-semibold text-ink">{car.shortName}</span>
@@ -106,9 +107,7 @@ export default function CarDetailPage() {
             <Gallery images={car.images} alt={`${car.brandKo} ${car.model}`} />
             <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-ink-mute">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {car.imageCredit
-                ? `실차 사진입니다. ${car.imageCredit}.`
-                : '차량 이미지는 1차 프로토타입용 AI 생성 예시 이미지로 실차와 다를 수 있습니다.'}
+              {`같은 모델의 실차 사진입니다. ${car.imageNote ? `${car.imageNote} ` : ''}${car.imageCredit}.`}
             </p>
           </div>
 
@@ -136,7 +135,7 @@ export default function CarDetailPage() {
             <div className="mt-6 rounded-3xl bg-obsidian p-5 text-white ring-1 ring-titanium/60">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium text-white/55">월 구독료</p>
+                  <p className="text-xs font-medium text-white/55">월 구독료 (부가세 포함)</p>
                   <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight" data-testid="detail-price">
                     월 {man(car.monthly)}
                   </p>
@@ -213,7 +212,7 @@ export default function CarDetailPage() {
 
         {/* 핵심 조건표 + 차량 제원 */}
         <section className="mt-14 scroll-mt-24" aria-labelledby="condition-title">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Terms at a glance</p>
+          <p className="text-xs font-bold text-brand">한눈에 보는 조건</p>
           <h2 id="condition-title" className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
             핵심 조건
           </h2>
@@ -258,7 +257,7 @@ export default function CarDetailPage() {
                 ))}
               </dl>
               <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-                실차의 옵션 · 상태는 상담 시 확정되며, 계약 전 실차 사진과 상태 점검표를 제공합니다.
+                1회 충전 주행거리는 측정 기준·계절·운전 습관에 따라 달라집니다. 실차의 옵션 · 상태는 상담 시 확정되며, 계약 전 실차 사진과 상태 점검표를 제공합니다.
               </p>
             </div>
           </div>
@@ -284,7 +283,7 @@ export default function CarDetailPage() {
       <section className="scroll-mt-20 bg-mist py-14 sm:py-20" aria-labelledby="detail-faq-title" data-testid="detail-faq">
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">FAQ</p>
+            <p className="text-xs font-bold text-brand">FAQ</p>
             <h2 id="detail-faq-title" className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
               이 차가 궁금하다면
             </h2>
@@ -298,11 +297,10 @@ export default function CarDetailPage() {
         </div>
       </section>
 
-      {/* 이용 사례 */}
+      {/* 이용 예시 */}
       <Reviews
         limit={3}
-        heading="실제 구독 사례"
-        sub={null}
+        heading="이렇게 이용할 수 있어요"
       />
 
       <ApplyModal car={car} open={applyOpen} onClose={() => setApplyOpen(false)} />

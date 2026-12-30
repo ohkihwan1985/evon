@@ -11,6 +11,7 @@ import {
   IconWallet,
   IconTruck,
   IconSpark,
+  Wordmark,
 } from './Icons.jsx'
 
 const SLIDES = HERO_IDS.map((id) => ({
@@ -137,11 +138,11 @@ export default function HeroSlider() {
                   )}
                 >
                   <p
-                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/85"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-white/85"
                     data-testid="hero-brand-line"
                   >
                     <span className="h-1.5 w-6 rounded-full bg-brand-bright" aria-hidden="true" />
-                    MY GARAGE
+                    <Wordmark dark />
                     <span className="hidden font-medium normal-case tracking-normal text-white/50 sm:inline">
                       · 100% 전기차 구독
                     </span>
@@ -163,7 +164,7 @@ export default function HeroSlider() {
                   <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="text-sm font-medium text-white/65">월</span>
                     <span className="text-[28px] font-extrabold tracking-tight sm:text-[32px]">{man(car.monthly)}</span>
-                    <span className="text-xs text-white/55 sm:text-sm">보증금 {man(car.monthly)} (1개월분)</span>
+                    <span className="text-xs text-white/55 sm:text-sm">부가세 포함 · 보증금 {man(car.monthly)} (1개월분)</span>
                   </div>
 
                   <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] text-white/70 sm:text-[13px]">
@@ -192,7 +193,7 @@ export default function HeroSlider() {
                   </div>
                 </div>
 
-                {/* 오른쪽: 미디어 쇼케이스 프레임 */}
+                {/* 오른쪽: 차량 영상 */}
                 <div className="relative md:col-span-6">
                   <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-ink-2 ring-1 ring-titanium/70 shadow-float sm:aspect-[2/1] md:aspect-[4/3] lg:aspect-[5/4]">
                     <div
@@ -230,8 +231,8 @@ export default function HeroSlider() {
                     </div>
                     <div className="absolute inset-0 bg-gradient-to-t from-obsidian/75 via-obsidian/5 to-transparent" />
 
-                    <span className="absolute left-3 top-3 rounded-full bg-obsidian/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/85 ring-1 ring-white/15 backdrop-blur sm:left-4 sm:top-4">
-                      EV showcase · {String(i + 1).padStart(2, '0')}
+                    <span className="absolute left-3 top-3 rounded-full bg-obsidian/70 px-2.5 py-1 text-[10px] font-bold text-white/85 ring-1 ring-white/15 backdrop-blur sm:left-4 sm:top-4">
+                      전기차 {String(i + 1).padStart(2, '0')}
                     </span>
 
                     <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4">

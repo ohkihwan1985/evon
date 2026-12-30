@@ -122,7 +122,7 @@ export default function CarCard({ car }) {
           </Link>
         </h3>
 
-        {/* 쇼룸 데이터 시트 — 연식 · 주행거리 · 승차 인원 */}
+        {/* 차량 기본 정보 — 연식 · 주행거리 · 승차 인원 */}
         <dl className="mt-3.5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-xl border border-line bg-mist/70 text-center">
           <div className="px-2 py-2">
             <dt className="text-[10px] font-semibold text-ink-mute">연식</dt>
@@ -140,7 +140,7 @@ export default function CarCard({ car }) {
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4 pb-0.5">
           <div>
-            <p className="text-[11px] font-medium text-ink-mute">월 구독료</p>
+            <p className="text-[11px] font-medium text-ink-mute">월 구독료 (부가세 포함)</p>
             <p className="mt-0.5 text-[22px] font-extrabold leading-none tracking-tight">
               월 {man(car.monthly)}
             </p>

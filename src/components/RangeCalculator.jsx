@@ -11,8 +11,8 @@ const PRESETS = [1000, 1700, 2500, 4000]
 const fmt = (n) => `${Math.round(n).toLocaleString('ko-KR')}원`
 
 /**
- * 주행거리 벤치마크 대시보드 — 왼쪽 컴팩트 컨트롤 타일에서 월 주행거리를 조정하면,
- * 오른쪽 사이드-바이-사이드 비교 매트릭스(타사 구독 vs MY GARAGE 구독)와
+ * 주행거리 비용 계산기 — 왼쪽 컴팩트 컨트롤 타일에서 월 주행거리를 조정하면,
+ * 오른쪽 비교표(타사 구독 vs EV:ON 구독)와
  * 연간 절약 요약 바가 실시간으로 갱신됩니다.
  */
 export default function RangeCalculator() {
@@ -32,7 +32,7 @@ export default function RangeCalculator() {
         {/* 헤더 밴드 */}
         <div className="flex flex-col gap-2 border-b border-line bg-mist px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:px-8">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Mileage benchmark</p>
+            <p className="text-[11px] font-bold text-brand">주행거리 비용 비교</p>
             <h2 id="calculator-title" className="mt-1.5 text-[22px] font-extrabold leading-tight tracking-tight sm:text-[28px]">
               주행거리, 얼마나 뛰어도 <span className="text-brand">추가 요금 0원</span>
             </h2>
@@ -113,12 +113,12 @@ export default function RangeCalculator() {
             </div>
 
             <div className="mt-auto hidden rounded-xl bg-white/[0.04] p-4 ring-1 ring-titanium/70 lg:block">
-              <p className="text-[11px] font-medium text-white/45">MY GARAGE 전 차량 공통</p>
+              <p className="text-[11px] font-medium text-white/45">EV:ON 전 차량 공통</p>
               <p className="mt-1 text-[13px] font-semibold text-white/85">월 주행거리 무제한 · 초과 요금 0원 · 전 구간 동일</p>
             </div>
           </div>
 
-          {/* 오른쪽: 사이드-바이-사이드 비교 매트릭스 */}
+          {/* 오른쪽: 비교표 */}
           <div className="px-5 py-7 sm:px-7 lg:col-span-7">
             <div className="overflow-hidden rounded-2xl border border-line">
               <table className="w-full table-fixed border-collapse text-left">
@@ -142,7 +142,7 @@ export default function RangeCalculator() {
                       </span>
                     </th>
                     <th scope="col" className="bg-obsidian px-3 py-3 align-top text-white sm:px-4" data-testid="our-cost-card">
-                      <span className="block text-[12px] font-bold sm:text-sm">MY GARAGE 구독</span>
+                      <span className="block text-[12px] font-bold sm:text-sm">EV:ON 구독</span>
                       <span className="mt-1 inline-block rounded-full bg-brand-bright/15 px-1.5 py-0.5 text-[9px] font-bold text-brand-bright ring-1 ring-brand-bright/40 sm:text-[10px]">
                         무제한
                       </span>
@@ -201,7 +201,7 @@ export default function RangeCalculator() {
               data-testid="savings-card"
             >
               <div>
-                <p className="text-xs font-semibold text-brand/80">MY GARAGE로 바꾸면 연간 절약</p>
+                <p className="text-xs font-semibold text-brand/80">EV:ON으로 바꾸면 연간 절약</p>
                 <p
                   className="mt-1 text-[24px] font-extrabold leading-none tracking-tight text-brand tabular sm:text-[28px]"
                   data-testid="savings-amount"
@@ -220,7 +220,7 @@ export default function RangeCalculator() {
 
         <p className="border-t border-line bg-mist px-5 py-4 text-[11px] leading-relaxed text-ink-mute sm:px-8">
           * 타사 평균 월 1,700km 한도, 초과 1km당 200원을 가정한 단순 비교입니다. 실제 한도·초과 요금은 타사 상품과
-          계약 조건에 따라 다릅니다. MY GARAGE 구독은 월 주행거리 무제한으로 초과 요금이 없습니다.
+          계약 조건에 따라 다릅니다. EV:ON 구독은 월 주행거리 무제한으로 초과 요금이 없습니다.
         </p>
       </div>
     </section>

@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  BRANDS,
-  BRAND_KO,
   CARS,
   CATEGORY_CHIPS,
   PRICE_RANGES,
-  REVIEW_SUMMARY,
   SORT_OPTIONS,
 } from '../data/cars.js'
 import { cn, man } from '../lib/format.js'
 import CarCard from './CarCard.jsx'
-import { IconChevronDown, IconChevronRight, IconClose, IconDoc, IconStar } from './Icons.jsx'
+import { IconChevronDown, IconChevronRight, IconClose, IconDoc } from './Icons.jsx'
 
-const DEFAULT_FILTERS = { category: 'all', brand: 'all', price: 'all' }
+const DEFAULT_FILTERS = { category: 'all', price: 'all' }
 
 const chipBase =
   'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-[13px] font-semibold transition sm:text-sm'
@@ -23,8 +20,6 @@ function matchesCategory(car, category) {
   if (category === 'all') return true
   if (category === 'new') return car.isNew
   if (category === 'ev') return car.fuel === 'EV'
-  if (category === 'suv') return car.category === 'SUV'
-  if (category === 'sedan') return car.category === '세단'
   return true
 }
 
@@ -54,7 +49,6 @@ export default function Catalog() {
     const priceRange = PRICE_RANGES.find((r) => r.key === filters.price)
     const list = CARS.filter((car) => {
       if (!matchesCategory(car, filters.category)) return false
-      if (filters.brand !== 'all' && car.brand !== filters.brand) return false
       if (priceRange && !(car.monthly >= priceRange.min && car.monthly < priceRange.max)) return false
       return true
     })
@@ -66,9 +60,8 @@ export default function Catalog() {
     return sorted
   }, [filters, sort])
 
-  const hasFilter = filters.category !== 'all' || filters.brand !== 'all' || filters.price !== 'all'
+  const hasFilter = filters.category !== 'all' || filters.price !== 'all'
   const priceLabel = PRICE_RANGES.find((r) => r.key === filters.price)?.label
-  const brandLabel = filters.brand === 'all' ? null : BRAND_KO[filters.brand]
 
   const setCategory = (category) => {
     setFilters((f) => ({ ...f, category }))
@@ -86,16 +79,17 @@ export default function Catalog() {
   return (
     <section id="catalog" className="scroll-mt-20 bg-white py-14 sm:py-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        {/* 섹션 헤더 + 이용 사례 요약 배지 */}
+        {/* 섹션 헤더 + 이용 예시 바로가기 */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">EV lineup · 100% EV</p>
+            <p className="text-xs font-bold text-brand">100% 전기차</p>
             <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              지금 구독 가능한 전기차 6대
+              지금 구독 가능한 Model Y 3대
             </h2>
             <p className="mt-2 text-sm text-ink-soft sm:text-[15px]">
-              테슬라 Model Y·Model 3, 메르세데스-EQB까지 100% 전기차만 — 모든 요금은 월 구독료이며, 개인·개인사업자·법인 모두 같은 조건입니다.
+              테슬라 Model Y만 운영합니다. 요금은 모두 부가세 포함 월 구독료이며, 개인·개인사업자·법인 모두 같은 조건입니다.
             </p>
+            <p className="mt-1 text-xs text-ink-mute">카드의 주행 영상은 AI로 제작한 예시이며, 상세 페이지에서 실차 사진을 볼 수 있습니다.</p>
           </div>
 
           <button
@@ -103,16 +97,13 @@ export default function Catalog() {
             onClick={scrollToReviews}
             data-testid="review-badge"
             className="inline-flex w-fit items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-2 pr-3.5 shadow-sm transition hover:border-ink/20 hover:shadow-md"
-            aria-label={`${REVIEW_SUMMARY.score}점 ${REVIEW_SUMMARY.label} ${REVIEW_SUMMARY.count.toLocaleString('ko-KR')}건 — 이용 사례 섹션으로 이동`}
+            aria-label="이용 예시로 이동"
           >
             <span className="grid h-7 w-7 place-items-center rounded-full bg-obsidian text-brand-bright" aria-hidden="true">
               <IconDoc className="h-4 w-4" />
             </span>
-            <span className="flex items-center gap-0.5 text-amber" aria-hidden="true">
-              <IconStar className="h-3.5 w-3.5" />
-            </span>
             <span className="text-[13px] font-bold sm:text-sm" data-testid="review-badge-text">
-              {REVIEW_SUMMARY.score} · {REVIEW_SUMMARY.label}
+              이용 예시 보기
             </span>
             <IconChevronRight className="h-4 w-4 text-ink-mute" />
           </button>
@@ -139,53 +130,6 @@ export default function Catalog() {
                   {chip.label}
                 </button>
               ))}
-
-              <div className="relative">
-                <button
-                  type="button"
-                  data-testid="filter-brand"
-                  aria-haspopup="listbox"
-                  aria-expanded={openPop === 'brand'}
-                  onClick={() => setOpenPop(openPop === 'brand' ? null : 'brand')}
-                  className={cn(chipBase, filters.brand !== 'all' ? chipOn : chipOff)}
-                >
-                  {brandLabel ? `브랜드 · ${brandLabel}` : '브랜드'}
-                  <IconChevronDown
-                    className={cn('h-3.5 w-3.5 transition-transform', openPop === 'brand' && 'rotate-180')}
-                  />
-                </button>
-                {openPop === 'brand' ? (
-                  <div
-                    role="listbox"
-                    aria-label="브랜드 선택"
-                    data-testid="brand-panel"
-                    className="absolute left-0 top-[calc(100%+8px)] z-30 w-56 animate-fade-in rounded-2xl border border-line bg-white p-2 shadow-float"
-                  >
-                    {[{ key: 'all', label: '전체 브랜드' }, ...BRANDS.map((b) => ({ key: b, label: BRAND_KO[b] }))].map(
-                      (opt) => (
-                        <button
-                          key={opt.key}
-                          type="button"
-                          role="option"
-                          aria-selected={filters.brand === opt.key}
-                          data-testid={`brand-option-${opt.key}`}
-                          onClick={() => {
-                            setFilters((f) => ({ ...f, brand: opt.key }))
-                            setOpenPop(null)
-                          }}
-                          className={cn(
-                            'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium transition',
-                            filters.brand === opt.key ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-mist',
-                          )}
-                        >
-                          {opt.label}
-                          {filters.brand === opt.key ? <span className="text-xs font-bold">선택됨</span> : null}
-                        </button>
-                      ),
-                    )}
-                  </div>
-                ) : null}
-              </div>
 
               <div className="relative">
                 <button
@@ -276,16 +220,6 @@ export default function Catalog() {
                   <IconClose className="h-3 w-3" />
                 </button>
               ) : null}
-              {filters.brand !== 'all' ? (
-                <button
-                  type="button"
-                  onClick={() => setFilters((f) => ({ ...f, brand: 'all' }))}
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink ring-1 ring-line hover:ring-ink/30"
-                >
-                  브랜드 · {brandLabel}
-                  <IconClose className="h-3 w-3" />
-                </button>
-              ) : null}
               {filters.price !== 'all' ? (
                 <button
                   type="button"
@@ -322,7 +256,7 @@ export default function Catalog() {
           >
             <p className="text-lg font-bold">조건에 맞는 차량이 없어요</p>
             <p className="mt-1.5 text-sm text-ink-mute">
-              필터를 조금 넓히거나, 월 구독료 {man(Math.min(...CARS.map((c) => c.monthly)))}부터 시작하는 전체 라인업을 확인해 보세요.
+              필터를 조금 넓히거나, 월 구독료 {man(Math.min(...CARS.map((c) => c.monthly)))}부터 시작하는 전체 차량을 확인해 보세요.
             </p>
             <button
               type="button"

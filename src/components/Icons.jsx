@@ -221,18 +221,22 @@ export function IconTrash({ className = 'h-5 w-5', ...rest }) {
   )
 }
 
+/** EV:ON 심볼 — 켜짐(ON) 위치에 있는 스위치 */
 export function LogoMark({ className = 'h-8 w-8' }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true" data-testid="logo-mark">
       <rect width="64" height="64" rx="16" fill="#111827" />
-      <path
-        d="M14 44V22l10 12 8-12 8 12 10-12v22"
-        fill="none"
-        stroke="#60a5fa"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect x="10" y="19" width="44" height="26" rx="13" fill="#60a5fa" />
+      <circle cx="41" cy="32" r="9" fill="#111827" />
     </svg>
+  )
+}
+
+/** EV:ON 글자 로고 — 가운데 콜론만 코발트 */
+export function Wordmark({ className = '', dark = false }) {
+  return (
+    <span className={className}>
+      EV<span className={dark ? 'text-brand-bright' : 'text-brand'}>:</span>ON
+    </span>
   )
 }

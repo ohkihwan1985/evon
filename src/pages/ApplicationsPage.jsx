@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARS, COMPANY } from '../data/cars.js'
+import { CARS } from '../data/cars.js'
 import { cancelApplication, removeApplication, useApplications, useInquiries } from '../lib/store.js'
 import { cn, man, dateKoFull, formatCreatedAt } from '../lib/format.js'
 import { IconDoc, IconArrowRight, IconCheck, IconChat, IconClose, IconTrash } from '../components/Icons.jsx'
@@ -27,7 +27,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="mx-auto min-h-[60vh] max-w-[960px] px-4 py-10 sm:px-6 sm:py-14" data-testid="applications-page">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">My applications</p>
+      <p className="text-xs font-bold text-brand">내 신청</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
           내 신청{' '}
@@ -98,13 +98,19 @@ export default function ApplicationsPage() {
                 </div>
 
                 <div className="grid gap-5 px-5 py-5 sm:grid-cols-[180px_1fr] sm:px-6">
-                  <Link to={`/cars/${app.carId}`} className="block overflow-hidden rounded-2xl bg-mist">
-                    <img
-                      src={app.image}
-                      alt={`${app.brandKo} ${app.model}`}
-                      className={cn('aspect-[16/10] w-full object-cover', canceled && 'grayscale')}
-                    />
-                  </Link>
+                  {car ? (
+                    <Link to={`/cars/${app.carId}`} className="block overflow-hidden rounded-2xl bg-mist">
+                      <img
+                        src={app.image}
+                        alt={`${app.brandKo} ${app.model}`}
+                        className={cn('aspect-[16/10] w-full object-cover', canceled && 'grayscale')}
+                      />
+                    </Link>
+                  ) : (
+                    <div className="grid aspect-[16/10] place-items-center rounded-2xl bg-mist text-xs text-ink-mute">
+                      현재 운영하지 않는 차량
+                    </div>
+                  )}
 
                   <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-brand">{app.brand}</p>
@@ -244,8 +250,7 @@ export default function ApplicationsPage() {
       ) : null}
 
       <p className="mt-10 text-xs leading-relaxed text-ink-mute">
-        * 1차 프로토타입에서는 신청 내역이 이 브라우저(localStorage)에만 저장됩니다. 실제 신청 · 문의는{' '}
-        {COMPANY.phone}로 연락해 주세요.
+        * 1차 프로토타입에서는 신청 내역이 이 브라우저(localStorage)에만 저장되며, 실제 접수와 상담은 정식 오픈 후 시작됩니다.
       </p>
     </div>
   )

@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogoMark, IconHeart, IconDoc, IconChat } from './Icons.jsx'
+import { LogoMark, Wordmark, IconHeart, IconDoc, IconChat } from './Icons.jsx'
 import { useApplications, useWishlist } from '../lib/store.js'
 import { cn } from '../lib/format.js'
 
@@ -30,10 +30,10 @@ export default function Header({ onContact }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="MY GARAGE 홈으로">
+        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="EV:ON 홈으로">
           <LogoMark className="h-8 w-8" />
           <span className="flex flex-col leading-none">
-            <span className="text-[16px] font-extrabold tracking-tight sm:text-[19px]">MY GARAGE</span>
+            <Wordmark className="text-[19px] font-extrabold tracking-tight sm:text-[21px]" />
             <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide text-ink-mute sm:block">
               프리미엄 전기차 구독
             </span>
@@ -42,13 +42,13 @@ export default function Header({ onContact }) {
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="주요 메뉴">
           <Link to="/#catalog" className={navLinkClass}>
-            차량 라인업
+            차량 보기
           </Link>
           <Link to="/#process" className={navLinkClass}>
             이용 안내
           </Link>
           <Link to="/#reviews" className={navLinkClass}>
-            이용 사례
+            이용 예시
           </Link>
           <Link to="/#faq" className={navLinkClass}>
             자주 묻는 질문

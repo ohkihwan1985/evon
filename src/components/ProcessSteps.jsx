@@ -1,9 +1,9 @@
 import { PROCESS_STEPS, IMG } from '../data/cars.js'
 
 const LIFESTYLE = [
-  { src: IMG('life-charging'), title: '밤에도 편하게 충전', desc: '전기차 구독의 충전 안내까지 챙겨드립니다.' },
-  { src: IMG('life-handover'), title: '전용 매니저 문 앞 탁송', desc: '원하는 날짜에 사무실·집 앞까지, 추가 비용 없이.' },
-  { src: IMG('life-highway'), title: '주행거리 무제한 구독', desc: '장거리 출퇴근·여행이 많은 달에도 초과 요금이 없습니다.' },
+  { src: IMG('tesla-model-y-lr-2023-2'), title: '충전 방법까지 안내', desc: '전기차 구독의 충전 안내까지 챙겨드립니다.' },
+  { src: IMG('tesla-model-y-juniper-3'), title: '전용 매니저 문 앞 탁송', desc: '원하는 날짜에 사무실·집 앞까지. 수도권은 무료입니다.' },
+  { src: IMG('tesla-model-y-rwd-1'), title: '주행거리 무제한 구독', desc: '장거리 출퇴근·여행이 많은 달에도 초과 요금이 없습니다.' },
 ]
 
 export default function ProcessSteps({ withLifestyle = true }) {
@@ -11,17 +11,17 @@ export default function ProcessSteps({ withLifestyle = true }) {
     <section id="process" className="scroll-mt-20 bg-white py-14 sm:py-20">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* 왼쪽: 온보딩 안내 */}
+          {/* 왼쪽: 절차 안내 */}
           <div className="lg:col-span-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Subscription onboarding</p>
+            <p className="text-xs font-bold text-brand">이용 절차</p>
             <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              계약부터 탁송까지,
+              신청부터 반납까지,
               <br />
-              6단계 온보딩
+              6단계면 됩니다
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">
               서류와 정비는 저희가 챙깁니다. 전용 매니저가 일정과 결제, 사업자·법인 세금계산서 발행까지 한 번에 안내하며,
-              간편 신청 후 평균 3~7일이면 원하는 날짜에 차량을 인도받을 수 있습니다.
+              결제 후 영업일 3~7일이면 원하는 날짜에 차량을 인도받을 수 있습니다.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-mist px-3.5 py-2 text-xs font-semibold text-ink-soft ring-1 ring-line">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
@@ -29,7 +29,7 @@ export default function ProcessSteps({ withLifestyle = true }) {
             </div>
           </div>
 
-          {/* 오른쪽: 6단계 매트릭스 */}
+          {/* 오른쪽: 6단계 목록 */}
           <ol
             className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:col-span-8"
             data-testid="process-steps"

@@ -6,12 +6,12 @@ const COLS = 'grid grid-cols-[1.1fr_1fr_0.95fr] items-center gap-2 sm:grid-cols-
 export default function CostCompareTable() {
   return (
     <section aria-labelledby="cost-title">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Total cost matrix</p>
+      <p className="text-xs font-bold text-brand">비용 비교</p>
       <h2 id="cost-title" className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
-        직접 보유 vs MY GARAGE 구독
+        직접 보유 vs EV:ON 구독
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-ink-soft sm:text-[15px]">
-        같은 전기차를 내 돈으로 샀을 때 직접 챙겨야 하는 비용들. MY GARAGE 구독은 보험료를 뺀 나머지 항목이 월 구독료에 포함됩니다.
+        같은 전기차를 내 돈으로 샀을 때 직접 챙겨야 하는 비용들. EV:ON 구독은 보험료를 뺀 나머지 항목이 월 구독료에 포함됩니다.
         충전 비용은 직접 부담하지만 유류비보다 훨씬 적게 듭니다.
       </p>
 
@@ -21,7 +21,7 @@ export default function CostCompareTable() {
           <span className="text-white/55">직접 보유 시</span>
           <span className="flex items-center gap-1.5 text-brand-bright">
             <span className="hidden h-1.5 w-1.5 rounded-full bg-brand-bright sm:inline-block" />
-            MY GARAGE 구독
+            EV:ON 구독
           </span>
         </div>
 

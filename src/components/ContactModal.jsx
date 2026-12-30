@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal, { ModalHeader } from './Modal.jsx'
 import { COMPANY } from '../data/cars.js'
+import { CompanyPhone, companyEmail } from './ContactInfo.jsx'
 import { addInquiry } from '../lib/store.js'
 import { cn, formatPhone, isValidPhone } from '../lib/format.js'
 import { IconCheck, IconPhone, IconChat, IconInfo } from './Icons.jsx'
@@ -44,7 +45,7 @@ export default function ContactModal({ open, onClose }) {
       <ModalHeader
         titleId="contact-title"
         title={created ? '문의 접수 완료' : '문의하기'}
-        subtitle={created ? '영업일 1일 이내에 연락드립니다.' : '궁금한 점을 남겨주시면 MY GARAGE 전용 매니저가 연락드립니다.'}
+        subtitle={created ? '영업일 1일 이내에 연락드립니다.' : '궁금한 점을 남겨주시면 EV:ON 전용 매니저가 연락드립니다.'}
         onClose={onClose}
       />
 
@@ -76,15 +77,16 @@ export default function ContactModal({ open, onClose }) {
         ) : (
           <form onSubmit={handleSubmit} noValidate>
             <div className="grid grid-cols-1 gap-2 rounded-2xl bg-mist p-4 text-[13px] sm:grid-cols-3">
-              <a href={`tel:${COMPANY.phone}`} className="flex items-center gap-2 font-bold hover:text-brand">
-                <IconPhone className="h-4 w-4 text-brand" />
-                {COMPANY.phone}
-              </a>
+              <CompanyPhone
+                icon={<IconPhone className="h-4 w-4 text-brand" />}
+                className="flex items-center gap-2 font-bold"
+                linkClassName="hover:text-brand"
+              />
               <p className="flex items-center gap-2 text-ink-soft">
                 <IconChat className="h-4 w-4 text-brand" />
                 {COMPANY.hours}
               </p>
-              <p className="text-ink-soft sm:text-right">{COMPANY.email}</p>
+              <p className="text-ink-soft sm:text-right">{companyEmail}</p>
             </div>
 
             <div className="mt-5 grid gap-4">

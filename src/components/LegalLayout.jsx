@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { COMPANY } from '../data/cars.js'
+import { CompanyPhone, companyEmail } from './ContactInfo.jsx'
 import { LEGAL_DOCS, LEGAL_ORDER, LEGAL_META } from '../data/legal.js'
 import { cn } from '../lib/format.js'
 import {
@@ -12,7 +13,7 @@ import {
   IconInfo,
 } from './Icons.jsx'
 
-const DEFAULT_TITLE = 'MY GARAGE 마이개러지 | 개인·사업자·법인 프리미엄 전기차 구독'
+const DEFAULT_TITLE = 'EV:ON 이브이온 | 개인·사업자·법인 프리미엄 전기차 구독'
 
 /** **굵게** 표시를 지원하는 인라인 텍스트 */
 function Inline({ text }) {
@@ -184,7 +185,7 @@ export default function LegalLayout({ doc }) {
 
   // 페이지 타이틀 설정
   useEffect(() => {
-    document.title = `${doc.title} | MY GARAGE 마이개러지`
+    document.title = `${doc.title} | EV:ON 이브이온`
     return () => {
       document.title = DEFAULT_TITLE
     }
@@ -269,7 +270,7 @@ export default function LegalLayout({ doc }) {
             </Link>
           </div>
 
-          <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{doc.kicker}</p>
+          <p className="mt-6 text-[11px] font-bold text-brand">{doc.kicker}</p>
           <h1
             className="mt-1.5 text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]"
             data-testid="legal-title"
@@ -431,21 +432,22 @@ export default function LegalLayout({ doc }) {
 
             {/* 고객센터 · 홈 이동 */}
             <div className="mt-6 rounded-3xl bg-obsidian p-6 text-white ring-1 ring-titanium/50 sm:p-7">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-bright">MY GARAGE 고객센터</p>
+              <p className="text-[11px] font-bold text-brand-bright">EV:ON 고객센터</p>
               <h2 className="mt-1.5 text-lg font-extrabold tracking-tight">문서 내용이 궁금하신가요?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-white/60">
-                전화 또는 이메일로 문의해 주시면 전용 매니저가 안내해 드립니다. {doc.title}에 관한 문의도 환영합니다.
+                상단의 문의 버튼으로 남겨 주시면 전용 매니저가 안내해 드립니다. {doc.title}에 관한 문의도 환영합니다.
               </p>
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <a href={`tel:${COMPANY.phone}`} className="inline-flex items-center gap-2 font-bold text-white hover:text-brand-bright">
-                  <IconPhone className="h-4 w-4 text-brand-bright" />
-                  {COMPANY.phone}
-                </a>
+                <CompanyPhone
+                  icon={<IconPhone className="h-4 w-4 text-brand-bright" />}
+                  className="inline-flex items-center gap-2 font-bold text-white"
+                  linkClassName="hover:text-brand-bright"
+                />
                 <span className="inline-flex items-center gap-2 text-white/65">
                   <IconChat className="h-4 w-4 text-brand-bright" />
                   {COMPANY.hours}
                 </span>
-                <span className="text-white/65">{COMPANY.email}</span>
+                <span className="text-white/65">{companyEmail}</span>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-white/40">
                 운영 주체: {LEGAL_META.operator} · {LEGAL_META.operatorNote} · 사업자등록번호: {LEGAL_META.bizNumber}

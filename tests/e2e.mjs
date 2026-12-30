@@ -1,4 +1,4 @@
-// MY GARAGE MVP — Playwright(headless Chromium) E2E 검증 스크립트
+// EV:ON MVP — Playwright(headless Chromium) E2E 검증 스크립트
 // 실행: npm run test:e2e   (내부에서 `vite preview`를 띄우고 검증 후 종료합니다)
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -10,24 +10,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const PORT = Number(process.env.PREVIEW_PORT || 4173)
 const BASE = `http://127.0.0.1:${PORT}`
-const CHROME =
-  process.env.CHROMIUM_PATH ||
-  '/workspace/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'
-const PW_LIBS = process.env.PW_LIBS || '/workspace/.pw-libs/usr/lib/x86_64-linux-gnu'
-const DOWNLOADS = process.env.SHOT_DIR || '/workspace/downloads'
+// 브라우저 찾는 순서: CHROMIUM_PATH → Playwright가 설치한 Chromium → PC에 설치된 Chrome
+const CHROME = [
+  process.env.CHROMIUM_PATH,
+  chromium.executablePath(),
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+].find((p) => p && existsSync(p))
 const SHOTS = path.join(ROOT, 'screenshots')
+const DOWNLOADS = process.env.SHOT_DIR || SHOTS
 
-process.env.LD_LIBRARY_PATH = `${PW_LIBS}:${process.env.LD_LIBRARY_PATH || ''}`
+if (process.env.PW_LIBS) {
+  process.env.LD_LIBRARY_PATH = `${process.env.PW_LIBS}:${process.env.LD_LIBRARY_PATH || ''}`
+}
+// 임시 폴더 용량이 작은 환경에서는 PW_TMP로 다른 경로를 지정할 수 있습니다.
+if (process.env.PW_TMP) {
+  mkdirSync(process.env.PW_TMP, { recursive: true })
+  for (const k of ['TMPDIR', 'TMP', 'TEMP']) process.env[k] = process.env.PW_TMP
+}
 
-// /tmp 이 작은 tmpfs(128MB)라 Chromium 임시 파일이 차면 렌더러가 죽습니다. 디스크 기반 경로로 우회합니다.
-const TMP_WORK = process.env.PW_TMP || '/workspace/tmp/pw-tmp'
-mkdirSync(TMP_WORK, { recursive: true })
-process.env.TMPDIR = TMP_WORK
-process.env.TMP = TMP_WORK
-process.env.TEMP = TMP_WORK
-
-if (!existsSync(CHROME)) {
-  console.error(`Chromium not found: ${CHROME}`)
+if (!CHROME) {
+  console.error('Chromium을 찾을 수 없습니다. npx playwright-core install chromium 을 실행하거나 CHROMIUM_PATH를 지정하세요.')
   process.exit(1)
 }
 mkdirSync(SHOTS, { recursive: true })
@@ -52,7 +56,7 @@ check(
   `총 ${imgNames.length}개 참조, 누락 ${missingImgs.join(',') || '없음'}`,
 )
 
-// 정적 점검: 6대 EV 전 차종 주행 영상(CAR_VIDEOS)의 .mp4(웹)와 .gif(미니앱 대체)가 모두 존재하는지
+// 정적 점검: 3대 EV 전 차종 주행 영상(CAR_VIDEOS)의 .mp4(웹)와 .gif(미니앱 대체)가 모두 존재하는지
 const videoMapBlock = (carsSrc.match(/export const CAR_VIDEOS = \{([\s\S]*?)\n\}/) || [])[1] || ''
 const videoEntries = [...videoMapBlock.matchAll(/'([a-z0-9-]+)':\s*'\.\/videos\/([^']+)'/g)].map((m) => ({ id: m[1], file: m[2] }))
 const missingVideos = videoEntries.flatMap((e) => {
@@ -60,8 +64,8 @@ const missingVideos = videoEntries.flatMap((e) => {
   return [`${base}.mp4`, `${base}.gif`].filter((f) => !existsSync(path.join(ROOT, 'public/videos', f))).map((f) => `${e.id}:${f}`)
 })
 check(
-  '정적: CAR_VIDEOS 6대 EV 전부 mp4·gif 파일 존재',
-  videoEntries.length === 6 && missingVideos.length === 0,
+  '정적: CAR_VIDEOS 3대 EV 전부 mp4·gif 파일 존재',
+  videoEntries.length === 3 && missingVideos.length === 0,
   `총 ${videoEntries.length}대, 누락 ${missingVideos.join(',') || '없음'}`,
 )
 const gifOverLimit = videoEntries
@@ -72,7 +76,7 @@ const gifTotalBytes = videoEntries
   .map((e) => e.file.replace(/\.mp4$/, '.gif'))
   .filter((f) => existsSync(path.join(ROOT, 'public/videos', f)))
   .reduce((s, f) => s + statSync(path.join(ROOT, 'public/videos', f)).size, 0)
-check('정적: GIF 6개 합계 26MB 이하(480px·bayer2 고화질)', gifTotalBytes <= 26 * 1024 * 1024, `${(gifTotalBytes / 1024 / 1024).toFixed(2)} MiB`)
+check('정적: GIF 3개 합계 26MB 이하(480px·bayer2 고화질)', gifTotalBytes <= 26 * 1024 * 1024, `${(gifTotalBytes / 1024 / 1024).toFixed(2)} MiB`)
 // 미니앱 업로드 제한: .mp4는 올릴 수 없고, 나머지 파일(html·js·css·webp·gif·svg) 합계 30,720KB 이하·개당 5,120KB 이하
 const distDir = path.join(ROOT, 'dist')
 if (existsSync(distDir)) {
@@ -92,14 +96,12 @@ if (existsSync(distDir)) {
 
 const CATALOG_VIDEO_IDS = [
   'tesla-model-y-juniper',
-  'tesla-model-3-highland',
-  'benz-eqb300',
-  'tesla-model-y-lr-2023',
-  'tesla-model-3-performance',
+  'tesla-model-y-lr',
   'tesla-model-y-rwd',
 ]
 const CARD_VIDEO_FILES = {
   'tesla-model-y-juniper': 'hero-model-y.mp4',
+  'tesla-model-y-lr': 'tesla-model-y-lr-2023.mp4',
 }
 
 async function waitForServer(url, timeoutMs = 20000) {
@@ -119,7 +121,7 @@ async function waitForServer(url, timeoutMs = 20000) {
 const server = spawn(
   process.execPath,
   [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
-  { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` } },
+  { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env },
 )
 let serverLog = ''
 server.stdout.on('data', (d) => (serverLog += d))
@@ -164,17 +166,17 @@ try {
   await page.waitForSelector('[data-testid="hero-slider"]')
 
   // 1) 메인 페이지 기본
-  check('홈: 타이틀에 MY GARAGE·마이개러지', (await page.title()).includes('MY GARAGE') && (await page.title()).includes('마이개러지'), await page.title())
-  check('브랜드: 헤더 로고 MY GARAGE', (await page.textContent('header')).includes('MY GARAGE') && (await page.textContent('header')).includes('프리미엄 전기차 구독'))
-  check('브랜드: 히어로 브랜드 라인', (await page.textContent('[data-testid="hero-brand-line"]')).includes('MY GARAGE') && (await page.textContent('[data-testid="hero-brand-line"]')).includes('전기차'))
+  check('홈: 타이틀에 EV:ON·이브이온', (await page.title()).includes('EV:ON') && (await page.title()).includes('이브이온'), await page.title())
+  check('브랜드: 헤더 로고 EV:ON', (await page.textContent('header')).includes('EV:ON') && (await page.textContent('header')).includes('프리미엄 전기차 구독'))
+  check('브랜드: 히어로 브랜드 라인', (await page.textContent('[data-testid="hero-brand-line"]')).includes('EV:ON') && (await page.textContent('[data-testid="hero-brand-line"]')).includes('전기차'))
   const footerText = await page.textContent('footer')
-  check('브랜드: 푸터 콘셉트 문구', footerText.includes('개인·개인사업자·법인을 위한 100% 전기차 구독') && footerText.includes('© 2026 MY GARAGE') && footerText.includes('마이개러지'))
+  check('브랜드: 푸터 콘셉트 문구', footerText.includes('개인·개인사업자·법인을 위한 100% 전기차 구독') && footerText.includes('© 2026 EV:ON') && footerText.includes('이브이온'))
   // 무브쉐어 차별화 — 에디토리얼 스플릿 히어로 · 플릿 지표 밴드 · 형광 민트 제거
   check('차별화: 히어로 에디토리얼 스플릿 레이아웃', (await page.getAttribute('[data-testid="hero-slider"]', 'data-layout')) === 'editorial-split')
-  const fleetText = await page.textContent('[data-testid="fleet-standard"]')
+  const fleetText = await page.textContent('[data-testid="service-standard"]')
   check(
-    '차별화: 구독 스탠다드 지표 4개(전기차 6대·초과 0원·사업자·법인 세금계산서·3개월 교체)',
-    ['6', '100% 전기차 라인업', '주행거리 초과 요금', '세금계산서 발행', '사업자·법인 발행 가능', '3', '교체'].every((k) => fleetText.includes(k)),
+    '차별화: 구독 스탠다드 조건 4개(전기차 3대·초과 0원·보증금 1개월·3개월 교체)',
+    ['3', '모두 100% 전기차', '테슬라', '주행거리 초과 요금', '보증금', '1개월', '3', '교체', '부가세 포함'].every((k) => fleetText.includes(k)),
   )
   const mintLeft = await page.evaluate(() => {
     const bad = ['rgb(89, 240, 195)', 'rgb(79, 255, 176)', 'rgb(31, 94, 255)']
@@ -188,21 +190,26 @@ try {
     return off.slice(0, 5)
   })
   check('차별화: 형광 민트·구 파랑 하드코딩 색상 잔재 0', mintLeft.length === 0, mintLeft.join(', '))
-  const logoStroke = await page.getAttribute('header svg path', 'stroke')
-  check('차별화: 로고 M 마크 코발트/아이스 블루(#60a5fa)', logoStroke === '#60a5fa', String(logoStroke))
-  check('브랜드: 임시 브랜드명 잔재 없음(홈)', !(await page.evaluate(() => document.body.innerText.includes('MOVELAB') || document.body.innerHTML.includes('MOVELAB'))))
+  const logoFill = await page.getAttribute('header [data-testid="logo-mark"] rect:nth-of-type(2)', 'fill')
+  check('브랜드: 로고 스위치 마크 아이스 블루(#60a5fa)', logoFill === '#60a5fa', String(logoFill))
+  check('브랜드: 이전 브랜드명(MY GARAGE) 잔재 없음(홈)', !(await page.evaluate(() => document.body.innerText.includes('MY GARAGE') || document.body.innerHTML.includes('마이개러지'))))
   check('홈: 히어로 슬라이더 표시', await page.isVisible('[data-testid="hero-slider"]'))
-  check('홈: 전기차 카드 6대', (await page.locator('[data-testid="car-grid"] article').count()) === 6)
-  check('홈: 결과 카운트 초기 "6"', (await page.textContent('[data-testid="result-number"]')).trim() === '6')
-  check('EV 전용: 카탈로그 제목·부제에 전기차 6대·100% EV 표기', (await page.textContent('#catalog')).includes('지금 구독 가능한 전기차 6대') && (await page.textContent('#catalog')).includes('100% 전기차') && (await page.textContent('#catalog')).includes('개인·개인사업자·법인 모두 같은 조건'))
+  check('홈: 전기차 카드 3대', (await page.locator('[data-testid="car-grid"] article').count()) === 3)
+  check('홈: 결과 카운트 초기 "3"', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
+  check('EV 전용: 카탈로그 제목·부제에 전기차 3대·100% EV 표기', (await page.textContent('#catalog')).includes('지금 구독 가능한 Model Y 3대') && (await page.textContent('#catalog')).includes('100% 전기차') && (await page.textContent('#catalog')).includes('개인·개인사업자·법인 모두 같은 조건'))
   const cardIdsHome = await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.map((e) => e.dataset.carId))
-  check('EV 전용: 카탈로그 카드 = EV 6종 전부', cardIdsHome.length === 6 && CATALOG_VIDEO_IDS.every((id) => cardIdsHome.includes(id)), cardIdsHome.join(','))
+  check('EV 전용: 카탈로그 카드 = EV 3종 전부', cardIdsHome.length === 3 && CATALOG_VIDEO_IDS.every((id) => cardIdsHome.includes(id)), cardIdsHome.join(','))
   const homeBodyText = await page.textContent('body')
-  check('톤: "플릿에 바로 투입"·임원·법인 전용 표현 잔재 없음(홈)', ['플릿에 바로 투입', '투입', '법인·임원 전기차 플릿', '법인 · 사업자 비중', '임원 의전'].every((k) => !homeBodyText.includes(k)) && homeBodyText.includes('지금 바로 출고되는') && homeBodyText.includes('개인도 구독할 수 있나요?'))
+  check('톤: 플릿·온보딩·임원·법인 전용 표현 잔재 없음(홈)', ['플릿', '온보딩', '투입', '법인·임원 전기차 플릿', '법인 · 사업자 비중', '임원 의전'].every((k) => !homeBodyText.includes(k)) && homeBodyText.includes('지금 바로 출고되는') && homeBodyText.includes('개인도 구독할 수 있나요?'))
   check('EV 전용: 내연기관 차종·브랜드 잔재 없음(홈)', ['BMW', '볼보', '포르쉐', 'E 300', '520i', '320i', '마칸', 'XC60', 'GLC', 'C 200', 'X4'].every((k) => !homeBodyText.includes(k)), 'EV만 존재')
-  check('EV 전용: FAQ에 100% 전기차·전기차 충전 안내 포함', homeBodyText.includes('MY GARAGE 차량은 모두 전기차인가요?') && homeBodyText.includes('전기차 충전은 어떻게 하나요?'))
-  check('EV 전용: 카드 6대 전부 전기차 (EV) 뱃지', (await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.every((e) => e.textContent.includes('전기차 (EV)')))))
-  check('홈: 도입 사례 요약 배지 4.8 · 도입 사례 만족도 표기', (await page.textContent('[data-testid="review-badge-text"]')).includes('4.8') && (await page.textContent('[data-testid="review-badge-text"]')).includes('이용 사례 만족도'))
+  check('EV 전용: FAQ에 100% 전기차·전기차 충전 안내 포함', homeBodyText.includes('EV:ON 차량은 모두 전기차인가요?') && homeBodyText.includes('전기차 충전은 어떻게 하나요?'))
+  check('EV 전용: 카드 3대 전부 전기차 (EV) 뱃지', (await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.every((e) => e.textContent.includes('전기차 (EV)')))))
+  check('홈: 이용 예시 바로가기 버튼', (await page.textContent('[data-testid="review-badge-text"]')).includes('이용 예시 보기'))
+  check('홈: 가상 실적(만족도·재계약률·별점) 표기 없음', ['4.8', '1,284', '재계약', '만족도'].every((k) => !homeBodyText.includes(k)) && (await page.locator('[aria-label^="별점"]').count()) === 0)
+  check('요금: 카드 3대 모두 부가세 포함 표기', await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.every((e) => e.textContent.includes('부가세 포함'))))
+  check('요금: FAQ에 부가세 포함 안내', homeBodyText.includes('모두 부가세 포함 금액입니다'))
+  check('라인업: Model Y만 표시(EQB·벤츠·Model 3 없음)', !/EQB|벤츠|Mercedes|Model 3|하이랜드|퍼포먼스|세단/i.test(homeBodyText))
+  check('주행거리: 해외 기준 수치 잔재 없음', !/(533|629|511|507|455)km/.test(homeBodyText))
   check('홈: 내비 찜/내 신청/문의 존재', (await page.isVisible('[data-testid="nav-wishlist"]')) && (await page.isVisible('[data-testid="nav-applications"]')) && (await page.isVisible('[data-testid="nav-contact"]')))
 
   // 모든 이미지가 정상 로드되었는지 (lazy 이미지까지 모두 로드되도록 끝까지 스크롤)
@@ -222,7 +229,7 @@ try {
   const broken = imgStatus.filter((i) => !i.ok && i.src)
   check('홈: 로드된 이미지 깨짐 없음', broken.length === 0, broken.map((b) => b.src).join(', '))
 
-  // 6대 EV 전 차종 카드 주행 영상 — 일반 웹(HEAD 200)에서는 <video> 고화질 .mp4 재생
+  // 3대 EV 전 차종 카드 주행 영상 — 일반 웹(HEAD 200)에서는 <video> 고화질 .mp4 재생
   await page
     .waitForFunction((ids) => ids.every((id) => !!document.querySelector(`[data-testid="car-video-${id}"]`)), CATALOG_VIDEO_IDS, { timeout: 8000 })
     .catch(() => {})
@@ -249,17 +256,17 @@ try {
     return out
   }, CATALOG_VIDEO_IDS)
   check(
-    '카드: 6대 EV 전 차종 <video> 주행 영상 렌더',
+    '카드: 3대 EV 전 차종 <video> 주행 영상 렌더',
     CATALOG_VIDEO_IDS.every((id) => cardVideos[id] && cardVideos[id].isVideo),
     Object.entries(cardVideos)
       .filter(([, v]) => !v || !v.isVideo)
       .map(([id, v]) => `${id}:${v ? v.gif : 'none'}`)
-      .join(', ') || '6/6 video',
+      .join(', ') || '3/3 video',
   )
   const expectedCardSrc = (id) => `/videos/${CARD_VIDEO_FILES[id] || `${id}.mp4`}`
   check(
     '카드: 차종별 서로 다른 .mp4 클립 연결',
-    CATALOG_VIDEO_IDS.every((id) => cardVideos[id]?.isVideo && cardVideos[id].src.endsWith(expectedCardSrc(id))) && new Set(CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src)).size === 6,
+    CATALOG_VIDEO_IDS.every((id) => cardVideos[id]?.isVideo && cardVideos[id].src.endsWith(expectedCardSrc(id))) && new Set(CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src)).size === 3,
     CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src?.split('/').pop()).join(','),
   )
   check(
@@ -268,7 +275,7 @@ try {
       const v = cardVideos[id]
       return v && v.isVideo && v.muted && v.loop && v.playsInline && v.autoplay && v.poster.includes('/images/')
     }),
-    '6/6',
+    '3/3',
   )
   check(
     '카드: <video> 메타데이터 로드(readyState ≥ 1)',
@@ -280,7 +287,7 @@ try {
 
   // 2) 히어로 슬라이더 — 대표 전기차 3종
   const counter0 = (await page.textContent('[data-testid="hero-counter"]')).trim()
-  const UA_VIDEO_IDS = ['tesla-model-y-juniper', 'tesla-model-3-highland', 'benz-eqb300']
+  const UA_VIDEO_IDS = ['tesla-model-y-juniper', 'tesla-model-y-rwd', 'tesla-model-y-lr']
   const activeSlide0 = await page.getAttribute('[data-testid="hero-slide-tesla-model-y-juniper"]', 'aria-hidden')
   check('히어로: 첫 슬라이드 = Model Y 주니퍼', activeSlide0 === 'false' && counter0 === '01 / 03', `${counter0}`)
   const heroVideos = await page.evaluate((ids) => {
@@ -305,36 +312,37 @@ try {
   await page.waitForTimeout(150)
   const counter1 = (await page.textContent('[data-testid="hero-counter"]')).trim()
   check('히어로: 다음 버튼 → 02 / 03', counter1 === '02 / 03', counter1)
-  const slide1Visible = await page.getAttribute('[data-testid="hero-slide-tesla-model-3-highland"]', 'aria-hidden')
-  check('히어로: 두 번째 슬라이드 활성화(Model 3 하이랜드)', slide1Visible === 'false')
+  const slide1Visible = await page.getAttribute('[data-testid="hero-slide-tesla-model-y-rwd"]', 'aria-hidden')
+  check('히어로: 두 번째 슬라이드 활성화(Model Y RWD)', slide1Visible === 'false')
   await page.waitForTimeout(1500)
   await page.screenshot({ path: path.join(SHOTS, 'hero-slide2-desktop.png') })
   await page.click('[data-testid="hero-dot-2"]')
   await page.waitForTimeout(150)
   check('히어로: 점 버튼 → 03 / 03', (await page.textContent('[data-testid="hero-counter"]')).trim() === '03 / 03')
-  check('히어로: 3번째 슬라이드 = EQB 300 4MATIC (EV)', (await page.getAttribute('[data-testid="hero-slide-benz-eqb300"]', 'aria-hidden')) === 'false' && !(await page.locator('[data-testid="hero-slide-defender-110"]').count()))
-  const heroPrice = await page.textContent('[data-testid="hero-slide-benz-eqb300"]')
-  check('히어로: EQB 300 월 구독료 129만 원 표기', heroPrice.includes('129만 원'), heroPrice.slice(0, 80))
+  check('히어로: 3번째 슬라이드 = Model Y 롱레인지 (EV)', (await page.getAttribute('[data-testid="hero-slide-tesla-model-y-lr"]', 'aria-hidden')) === 'false' && !(await page.locator('[data-testid="hero-slide-defender-110"]').count()))
+  const heroPrice = await page.textContent('[data-testid="hero-slide-tesla-model-y-lr"]')
+  check('히어로: Model Y 롱레인지 월 구독료 123만 원 표기', heroPrice.includes('123만 원'), heroPrice.slice(0, 80))
   const heroAllText = await page.textContent('[data-testid="hero-slider"]')
   check('히어로: 슬라이드 3종 모두 전기차(EV) 표기', (heroAllText.match(/전기차 \(EV\)/g) || []).length >= 3)
   await page.waitForTimeout(1500)
   await page.screenshot({ path: path.join(SHOTS, 'hero-slide3-desktop.png') })
-  await page.click('[data-testid="hero-detail-benz-eqb300"]')
-  await page.waitForURL('**/cars/benz-eqb300')
-  check('히어로: 자세히 보기 → 상세 라우팅', page.url().endsWith('/cars/benz-eqb300'), page.url())
+  await page.click('[data-testid="hero-detail-tesla-model-y-lr"]')
+  await page.waitForURL('**/cars/tesla-model-y-lr')
+  check('히어로: 자세히 보기 → 상세 라우팅', page.url().endsWith('/cars/tesla-model-y-lr'), page.url())
   await page.waitForSelector('[data-testid="car-detail"]')
-  check('상세(EQB 300): 제목/가격 표시', (await page.textContent('h1')).includes('EQB 300') && (await page.textContent('[data-testid="detail-price"]')).includes('129만 원'))
+  check('상세(Model Y 롱레인지): 제목/가격 표시', (await page.textContent('h1')).includes('Model Y 롱레인지') && (await page.textContent('[data-testid="detail-price"]')).includes('123만 원'))
 
   // 히어로 주행 영상 <video> 점검 (autoPlay muted loop playsInline + poster + 슬라이드별 서로 다른 클립)
   check('히어로: Model Y 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-juniper'] && heroVideos['tesla-model-y-juniper'].isVideo && heroVideos['tesla-model-y-juniper'].src.includes('/videos/hero-model-y.mp4') && heroVideos['tesla-model-y-juniper'].poster.includes('tesla-model-y-juniper-1.webp'), JSON.stringify(heroVideos['tesla-model-y-juniper']))
-  check('히어로: Model 3 하이랜드·EQB 300 주행 영상 <video> 적용', !!heroVideos['tesla-model-3-highland'] && !!heroVideos['benz-eqb300'] && heroVideos['tesla-model-3-highland'].src.includes('/videos/tesla-model-3-highland.mp4') && heroVideos['benz-eqb300'].src.includes('/videos/benz-eqb300.mp4') && heroVideos['tesla-model-3-highland'].poster.includes('tesla-model-3-highland-1.webp') && heroVideos['benz-eqb300'].poster.includes('benz-eqb300-1.webp'), JSON.stringify(heroVideos))
+  check('히어로: Model Y RWD·Model Y 롱레인지 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-rwd'] && !!heroVideos['tesla-model-y-lr'] && heroVideos['tesla-model-y-rwd'].src.includes('/videos/tesla-model-y-rwd.mp4') && heroVideos['tesla-model-y-lr'].src.includes('/videos/tesla-model-y-lr-2023.mp4') && heroVideos['tesla-model-y-rwd'].poster.includes('tesla-model-y-rwd-1.webp') && heroVideos['tesla-model-y-lr'].poster.includes('tesla-model-y-lr-2023-1.webp'), JSON.stringify(heroVideos))
   check('히어로: <video> muted·loop·playsInline 속성', Object.values(heroVideos).every((v) => v && v.muted && v.loop && v.playsInline), JSON.stringify(Object.fromEntries(Object.entries(heroVideos).map(([k, v]) => [k, v && { m: v.muted, l: v.loop, p: v.playsInline }]))))
   check('히어로: 슬라이드별 영상 3개 서로 다름', new Set(Object.values(heroVideos).map((v) => v && v.src)).size === 3, Object.values(heroVideos).map((v) => v && v.src.split('/').pop()).join(','))
-  check('브랜드: 임시 브랜드명 잔재 없음(상세)', !(await page.evaluate(() => document.body.innerText.includes('MOVELAB') || document.body.innerHTML.includes('MOVELAB'))))
-  check('브랜드: 상세 계산기 브랜드명', (await page.textContent('[data-testid="our-cost-card"]')).includes('MY GARAGE 구독') && (await page.textContent('[data-testid="savings-card"]')).includes('MY GARAGE'))
-  check('상세: 도입 사례 섹션에 케이스 카드 3개(limit)', (await page.locator('#reviews [data-testid^="review-r"]').count()) === 3 && (await page.textContent('#reviews')).includes('CASE 01'))
+  check('브랜드: 이전 브랜드명(MY GARAGE) 잔재 없음(상세)', !(await page.evaluate(() => document.body.innerText.includes('MY GARAGE') || document.body.innerHTML.includes('마이개러지'))))
+  check('브랜드: 상세 계산기 브랜드명', (await page.textContent('[data-testid="our-cost-card"]')).includes('EV:ON 구독') && (await page.textContent('[data-testid="savings-card"]')).includes('EV:ON'))
+  check('상세: 이용 예시 카드 3개(limit)', (await page.locator('#reviews [data-testid^="review-r"]').count()) === 3 && (await page.textContent('#reviews')).includes('실제 고객 후기가 아닙니다'))
   const detailBody = await page.textContent('[data-testid="car-detail"]')
   check('상세(EV): 전기차(EV) 뱃지·에너지·파워트레인 표기', detailBody.includes('전기차 (EV)') && detailBody.includes('에너지') && detailBody.includes('파워트레인 · 트림') && detailBody.includes('전기 (EV)'))
+  check('상세: 1회 충전 국내 인증값 468km(19인치) 표기', detailBody.includes('1회 충전 (국내 인증)') && detailBody.includes('468km · 19인치 휠 기준'))
   check('상세(EV): 내연기관 차종·표기 없음', ['BMW', '볼보', '포르쉐', '520i', '마칸', 'XC60', '엔진 · 트림'].every((k) => !detailBody.includes(k)))
 
   // 직접 URL 새로고침 (SPA fallback)
@@ -342,9 +350,9 @@ try {
   check('상세: 새로고침(직접 진입) 정상 동작', await page.isVisible('[data-testid="car-detail"]'))
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.waitForTimeout(700)
-  await page.screenshot({ path: path.join(SHOTS, 'detail-benz-eqb300-top-desktop.png') })
+  await page.screenshot({ path: path.join(SHOTS, 'detail-tesla-model-y-lr-top-desktop.png') })
 
-  // 갤러리 (EQB 300 2장)
+  // 갤러리 (Model Y 롱레인지 2장)
   check('갤러리: 1 / 2 초기', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 2')
   await page.click('[data-testid="gallery-next"]')
   await page.waitForTimeout(100)
@@ -365,7 +373,7 @@ try {
   check('상세: 조건 — 주행거리 무제한', condText.includes('월 주행거리 무제한'))
   check('상세: 조건 — 3~36개월', condText.includes('3 / 6 / 12 / 24 / 36개월'))
   check('상세: 조건 — 수도권 무료 배송', condText.includes('수도권(서울 · 경기 · 인천) 무료 배송'))
-  check('상세: 조건 — 보증금 129만 원', condText.includes('129만 원'))
+  check('상세: 조건 — 보증금 123만 원', condText.includes('123만 원'))
   check('상세: 조건 — 종합보험', condText.includes('종합보험'))
 
   // 주행거리 계산기 — 사이드-바이-사이드 비교 매트릭스(대시보드형)
@@ -416,15 +424,15 @@ try {
   check('FAQ: 아코디언 토글', faq0Before !== faq0After, `${faq0Before} → ${faq0After}`)
 
   // 하단 고정 바
-  check('하단 바: 월 구독료 표기', (await page.textContent('[data-testid="bottom-bar-price"]')).includes('129만 원'))
+  check('하단 바: 월 구독료 표기', (await page.textContent('[data-testid="bottom-bar-price"]')).includes('123만 원'))
   check('하단 바: 배송 시작일 표기', (await page.textContent('[data-testid="bottom-bar-delivery"]')).includes('부터'))
-  await page.screenshot({ path: path.join(SHOTS, 'detail-benz-eqb300-desktop.png') })
+  await page.screenshot({ path: path.join(SHOTS, 'detail-tesla-model-y-lr-desktop.png') })
 
   // 3) 상세 → 신청 모달 (검증 → 성공)
   await page.click('[data-testid="apply-cta-bottom"]')
   await page.waitForSelector('[data-testid="modal-apply"]')
   check('신청 모달: 열림', await page.isVisible('[data-testid="apply-form"]'))
-  check('신청 모달: 차량 요약', (await page.textContent('[data-testid="apply-summary"]')).includes('EQB 300 4MATIC'))
+  check('신청 모달: 차량 요약', (await page.textContent('[data-testid="apply-summary"]')).includes('Model Y 롱레인지'))
 
   // 빈 제출 → 유효성 오류
   await page.fill('[data-testid="apply-name"]', '')
@@ -473,14 +481,14 @@ try {
   await page.click('[data-testid="apply-submit"]')
   await page.waitForSelector('[data-testid="apply-success"]')
   check('신청 모달: 제출 → 완료 화면', await page.isVisible('[data-testid="apply-success"]'))
-  check('신청 모달: 완료 화면에 MY GARAGE 브랜드', (await page.textContent('[data-testid="apply-success"]')).includes('MY GARAGE 구독 신청이 접수되었습니다'))
+  check('신청 모달: 완료 화면에 EV:ON 브랜드', (await page.textContent('[data-testid="apply-success"]')).includes('EV:ON 구독 신청이 접수되었습니다'))
   const ticket = (await page.textContent('[data-testid="apply-ticket"]')).trim()
-  check('신청 모달: 접수번호 발급', /^MG-\d{8}-\d{4}$/.test(ticket), ticket)
+  check('신청 모달: 접수번호 발급', /^EV-\d{8}-\d{4}$/.test(ticket), ticket)
   const successText = await page.textContent('[data-testid="apply-success-summary"]')
-  check('신청 모달: 완료 요약에 차량/기간/지역', successText.includes('EQB 300 4MATIC') && successText.includes('24개월') && successText.includes('경기'))
+  check('신청 모달: 완료 요약에 차량/기간/지역', successText.includes('Model Y 롱레인지') && successText.includes('24개월') && successText.includes('경기'))
   await page.screenshot({ path: path.join(SHOTS, 'apply-success-desktop.png') })
 
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('mygarage.applications.v1') || '[]'))
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('evon.applications.v1') || '[]'))
   check('localStorage: 신청 내역 1건 저장', stored.length === 1 && stored[0].id === ticket && stored[0].status === '접수 완료')
   check('localStorage: 신청 필드 저장', stored[0].name === '홍길동' && stored[0].term === 24 && stored[0].region === '경기' && stored[0].phone === '010-0000-0000' && stored[0].memo === '오후 6시 이후 배송 희망')
 
@@ -508,7 +516,7 @@ try {
   await page.waitForTimeout(150)
   check('내 신청: 취소 → 상태 "취소됨"', (await page.getAttribute('[data-testid="applications-list"] > li', 'data-status')) === '취소됨')
   check('헤더: 접수 완료 배지 사라짐', !(await page.isVisible('[data-testid="applications-count"]')))
-  const storedAfterCancel = await page.evaluate(() => JSON.parse(localStorage.getItem('mygarage.applications.v1') || '[]'))
+  const storedAfterCancel = await page.evaluate(() => JSON.parse(localStorage.getItem('evon.applications.v1') || '[]'))
   check('localStorage: 취소 상태 저장', storedAfterCancel[0].status === '취소됨')
   await page.reload({ waitUntil: 'networkidle' })
   check('내 신청: 취소 상태 새로고침 유지', (await page.getAttribute('[data-testid="applications-list"] > li', 'data-status')) === '취소됨')
@@ -542,83 +550,67 @@ try {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
   await page.waitForSelector('[data-testid="car-grid"]')
 
-  await page.click('[data-testid="chip-suv"]')
-  check('필터: SUV → 4대', (await page.textContent('[data-testid="result-number"]')).trim() === '4')
-  const suvIds = await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.map((e) => e.dataset.carId))
-  check('필터: SUV 카드 = Model Y 주니퍼·EQB 300·Model Y 롱레인지·Model Y RWD', suvIds.length === 4 && ['tesla-model-y-juniper', 'benz-eqb300', 'tesla-model-y-lr-2023', 'tesla-model-y-rwd'].every((id) => suvIds.includes(id)), suvIds.join(','))
-
-  await page.click('[data-testid="chip-sedan"]')
-  check('필터: 세단 → 2대', (await page.textContent('[data-testid="result-number"]')).trim() === '2')
-
   await page.click('[data-testid="chip-all"]')
   await page.click('[data-testid="chip-new"]')
-  check('필터: 새로 입고 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
+  check('필터: 새로 입고 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1')
 
   await page.click('[data-testid="chip-all"]')
-  check('필터: 전체 → 6대', (await page.textContent('[data-testid="result-number"]')).trim() === '6')
-  check('필터: 100% 전기차 — EV 필터 칩 제거(전체·새로 입고·SUV·세단 4개)', (await page.locator('[data-testid="chip-ev"]').count()) === 0 && (await page.locator('[data-testid^="chip-"]').count()) === 4)
-  await page.click('[data-testid="filter-brand"]')
-  await page.waitForSelector('[data-testid="brand-panel"]')
-  const brandOpts = await page.locator('[data-testid^="brand-option-"]').evaluateAll((els) => els.map((e) => e.dataset.testid))
-  check('필터: 브랜드 선택지 = 전체·테슬라·벤츠 3개', brandOpts.length === 3 && brandOpts.includes('brand-option-all') && brandOpts.includes('brand-option-Tesla') && brandOpts.includes('brand-option-Mercedes-Benz'), brandOpts.join(','))
-  await page.click('[data-testid="brand-option-Tesla"]')
-  check('필터: 브랜드 Tesla → 5대', (await page.textContent('[data-testid="result-number"]')).trim() === '5')
-  check('필터: 브랜드 칩 라벨 변경', (await page.textContent('[data-testid="filter-brand"]')).includes('테슬라'))
+  check('필터: 전체 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
+  check('필터: 100% 전기차 — 필터 칩은 전체·새로 입고 2개', (await page.locator('[data-testid="chip-ev"]').count()) === 0 && (await page.locator('[data-testid^="chip-"]').count()) === 2)
+  check('필터: 단일 브랜드라 브랜드 필터 없음', (await page.locator('[data-testid="filter-brand"]').count()) === 0)
 
-  await page.click('[data-testid="chip-suv"]')
-  check('필터 조합: Tesla + SUV → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
 
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-under120"]')
-  check('필터 조합: Tesla + SUV + 120만 미만 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
+  check('요금 필터: 120만 미만 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   const comboIds = await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.map((e) => e.dataset.carId))
   check('필터 조합: 남은 카드 = Model Y RWD(119만 원)', comboIds.length === 1 && comboIds[0] === 'tesla-model-y-rwd', comboIds.join(','))
 
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-120to130"]')
-  check('필터 조합: Tesla + SUV + 120~130만 → 1대(Model Y 롱레인지 123만)', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
+  check('요금 필터: 120~130만 → 1대(Model Y 롱레인지 123만)', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   const comboIds2 = await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.map((e) => e.dataset.carId))
-  check('필터 조합: 120~130만 카드 = Model Y 롱레인지 2023', comboIds2.length === 1 && comboIds2[0] === 'tesla-model-y-lr-2023', comboIds2.join(','))
+  check('필터 조합: 120~130만 카드 = Model Y 롱레인지', comboIds2.length === 1 && comboIds2[0] === 'tesla-model-y-lr', comboIds2.join(','))
 
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-over130"]')
-  check('필터 조합: Tesla + SUV + 130만 이상 → 1대(Model Y 주니퍼 139만)', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
+  check('요금 필터: 130만 이상 → 1대(Model Y 주니퍼 139만)', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   check('필터 칩: 월 구독료 구간 라벨 표시', (await page.textContent('[data-testid="filter-price"]')).includes('130만 원 이상'))
 
-  // 결과 없는 조합(Mercedes-Benz + 세단) → 빈 상태
+  // 결과 없는 조합(120만 미만 + 새로 입고) → 빈 상태
   await page.click('[data-testid="reset-filters"]')
-  check('필터: 초기화 버튼 → 6대', (await page.textContent('[data-testid="result-number"]')).trim() === '6')
-  await page.click('[data-testid="filter-brand"]')
-  await page.waitForSelector('[data-testid="brand-panel"]')
-  await page.click('[data-testid="brand-option-Mercedes-Benz"]')
-  await page.click('[data-testid="chip-sedan"]')
-  check('필터: 결과 없음 빈 상태(벤츠 + 세단)', await page.isVisible('[data-testid="catalog-empty"]'))
+  check('필터: 초기화 버튼 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
+  await page.click('[data-testid="filter-price"]')
+  await page.waitForSelector('[data-testid="price-panel"]')
+  await page.click('[data-testid="price-option-under120"]')
+  await page.click('[data-testid="chip-new"]')
+  check('필터: 결과 없음 빈 상태(120만 미만 + 새로 입고)', await page.isVisible('[data-testid="catalog-empty"]'))
   await page.click('[data-testid="empty-reset"]')
-  check('필터: 빈 상태에서 초기화 → 6대', (await page.textContent('[data-testid="result-number"]')).trim() === '6')
+  check('필터: 빈 상태에서 초기화 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
 
   // 월 구독료 구간별 대수 (전체 브랜드)
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-under120"]')
-  check('요금 구간: 120만 미만 → 2대', (await page.textContent('[data-testid="result-number"]')).trim() === '2', await page.textContent('[data-testid="result-number"]'))
+  check('요금 구간: 120만 미만 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-120to130"]')
-  check('요금 구간: 120~130만 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3', await page.textContent('[data-testid="result-number"]'))
+  check('요금 구간: 120~130만 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   await page.click('[data-testid="filter-price"]')
   await page.waitForSelector('[data-testid="price-panel"]')
   await page.click('[data-testid="price-option-over130"]')
   check('요금 구간: 130만 이상 → 1대', (await page.textContent('[data-testid="result-number"]')).trim() === '1', await page.textContent('[data-testid="result-number"]'))
   await page.click('[data-testid="reset-filters"]')
-  check('요금 구간: 초기화 → 6대', (await page.textContent('[data-testid="result-number"]')).trim() === '6')
+  check('요금 구간: 초기화 → 3대', (await page.textContent('[data-testid="result-number"]')).trim() === '3')
 
   // 정렬
   await page.selectOption('[data-testid="sort-select"]', 'price-asc')
   await page.waitForTimeout(80)
-  check('정렬: 낮은 가격순 → 첫 카드 119만 원(Model 3 하이랜드)', (await page.locator('[data-testid="car-grid"] article').first().getAttribute('data-car-id')) === 'tesla-model-3-highland')
+  check('정렬: 낮은 가격순 → 첫 카드 119만 원(Model Y RWD)', (await page.locator('[data-testid="car-grid"] article').first().getAttribute('data-car-id')) === 'tesla-model-y-rwd')
   check('정렬: 낮은 가격순 → 첫 카드 가격', (await page.locator('[data-testid="car-grid"] article').first().textContent()).includes('119만 원'))
   await page.selectOption('[data-testid="sort-select"]', 'price-desc')
   await page.waitForTimeout(80)
@@ -631,7 +623,7 @@ try {
   await page.waitForTimeout(80)
   check('정렬: 추천순 → 첫 카드 Model Y 주니퍼', (await page.locator('[data-testid="car-grid"] article').first().getAttribute('data-car-id')) === 'tesla-model-y-juniper')
 
-  // 도입 사례 요약 배지 → 도입 사례 섹션 이동
+  // 이용 예시 요약 배지 → 이용 예시 섹션 이동
   await page.click('[data-testid="review-badge"]')
   await page.waitForTimeout(700)
   const reviewsInView = await page.evaluate(() => {
@@ -639,81 +631,35 @@ try {
     const r = el.getBoundingClientRect()
     return r.top < window.innerHeight && r.bottom > 0
   })
-  check('도입 사례 배지 클릭 → 도입 사례 섹션으로 이동', reviewsInView)
-  check('도입 사례 섹션: 케이스 카드 6개', (await page.locator('[data-testid^="review-r"]').count()) === 6)
-  check('도입 사례 섹션: 평균 만족도 4.8', (await page.textContent('[data-testid="review-score"]')).trim() === '4.8')
-  const reviewSummaryText = (await page.textContent('[data-testid="review-summary"]')).replace(/\s+/g, ' ')
+  check('이용 예시 배지 클릭 → 이용 예시 섹션으로 이동', reviewsInView)
+  check('이용 예시: 카드 6개', (await page.locator('[data-testid^="review-r"]').count()) === 6)
+  const useCaseText = (await page.textContent('#reviews')).replace(/\s+/g, ' ')
+  check('이용 예시: 실제 후기가 아니라는 안내', useCaseText.includes('실제 고객 후기가 아닙니다'))
+  check('이용 예시: 개인·개인사업자·법인 모두 포함', ['개인', '개인사업자', '법인', '가족'].every((k) => useCaseText.includes(k)))
   check(
-    '이용 사례 요약 바: 평균 만족도 · 재계약/연장 96% · 평균 이용 5.4개월 · 월 3,000km+ 41%',
-    ['평균 만족도', '96', '재계약 · 연장 비율', '5.4', '평균 이용 기간', '개월', '41', '월 3,000km 이상 주행'].every((k) => reviewSummaryText.includes(k)),
-    reviewSummaryText.slice(0, 120),
+    '이용 예시: 전기차 3종 모두 등장',
+    ['Tesla Model Y 주니퍼', 'Tesla Model Y RWD', 'Tesla Model Y 롱레인지'].every((m) => useCaseText.includes(m)),
   )
-  const reviewSectionText = (await page.textContent('#reviews')).replace(/\s+/g, ' ')
+  check('이용 예시: 가상 인물·별점·통계 없음', ['○○', 'CASE ', '재계약', '만족도', '4.8'].every((k) => !useCaseText.includes(k)))
+
+  // 이전 브랜드 저장 데이터 이전
+  await page.evaluate(() => {
+    localStorage.clear()
+    localStorage.setItem('mygarage.wishlist.v1', JSON.stringify(['tesla-model-y-lr-2023', 'benz-eqb300', 'tesla-model-3-' + 'highland']))
+    localStorage.setItem('mygarage.applications.v1', JSON.stringify([{ id: 'MG-20261220-1234', carId: 'tesla-model-y-lr-2023', status: '접수 완료' }]))
+  })
+  await page.reload({ waitUntil: 'networkidle' })
+  const moved = await page.evaluate(() => ({
+    wish: JSON.parse(localStorage.getItem('evon.wishlist.v1') || '[]'),
+    apps: JSON.parse(localStorage.getItem('evon.applications.v1') || '[]'),
+    old: Object.keys(localStorage).filter((k) => k.startsWith('mygarage.')),
+  }))
   check(
-    '이용 사례: 개인 3건 + 개인사업자·법인 3건으로 균형 구성(직장인 정○○ · 최○○ 님, 두 아이 아빠 송○○ 님, 개인사업자 이○○ 대표, 법무법인 윤○○ 변호사, 건축설계 법인 박○○ 대표)',
-    [
-      '건축설계 법인 · 박○○ 대표',
-      '직장인 · 정○○ 님',
-      '브랜드 디자인 스튜디오 · 이○○ 대표',
-      '직장인 · 최○○ 님',
-      '법무법인 · 윤○○ 파트너 변호사',
-      '두 아이 아빠 · 송○○ 님',
-      '개인 · 첫 전기차',
-      '개인 · 장거리 출퇴근',
-      '개인 · 가족',
-      '개인사업자',
-      '프로젝트 법인',
-    ].every((k) => reviewSectionText.includes(k)),
+    '저장: 이전 키(mygarage.*)의 찜·신청을 새 키(evon.*)로 이전하고 빠진 차량(EQB)은 찜에서 정리',
+    moved.wish.join() === 'tesla-model-y-lr' && moved.apps[0]?.id === 'MG-20261220-1234' && moved.apps[0]?.carId === 'tesla-model-y-lr' && moved.old.length === 0,
+    JSON.stringify(moved),
   )
-  check(
-    '이용 사례: 케이스 카드 구성(CASE 번호 · 이용자 배지 · 별점 · 구독 배경 · 이용 효과 · 차종 태그 · 이용기간 · 주행거리 · 핵심 태그)',
-    await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('[data-testid^="review-r"]'))
-      return (
-        cards.length === 6 &&
-        cards.every(
-          (c) =>
-            c.textContent.includes('CASE ') &&
-            c.textContent.includes('구독 배경') &&
-            c.textContent.includes('이용 효과') &&
-            c.textContent.includes('이용 ') &&
-            c.textContent.includes('#') &&
-            !!c.querySelector('[aria-label^="별점"]'),
-        )
-      )
-    }),
-  )
-  const r1Text = (await page.textContent('[data-testid="review-r1"]')).replace(/\s+/g, ' ')
-  check(
-    '이용 사례 01: 프로젝트 법인 · Model Y 주니퍼 · 월 3,500km+ · 초과 요금 0원',
-    ['CASE 01', '프로젝트 법인', 'Tesla Model Y 주니퍼', '12개월', '월 3,500km+', '초과 요금 0원', '5.0'].every((k) => r1Text.includes(k)),
-    r1Text.slice(0, 110),
-  )
-  check(
-    '이용 사례: 기존 후기 표기(실제 구독 고객·김*민·한*아) 잔재 없음',
-    !reviewSectionText.includes('실제 구독 고객') && !reviewSectionText.includes('김*민') && !reviewSectionText.includes('한*아'),
-  )
-  const evModelsInReviews = [
-    'Tesla Model Y 주니퍼',
-    'Tesla Model 3 하이랜드',
-    'Tesla Model Y RWD',
-    'Tesla Model Y 롱레인지',
-    'Tesla Model 3 퍼포먼스',
-    'Mercedes-Benz EQB 300 4MATIC',
-  ]
-  check('도입 사례: 6건 모두 EV 6종 차종 태그', evModelsInReviews.every((m) => reviewSectionText.includes(m)))
-  check(
-    '도입 사례: EV 운용 포인트(충전비 절감·1회 충전 455km/511km·정비 최소)',
-    ['충전비', '1회 충전 455km', '1회 충전 511km', '전기차라 정비'].every((k) => reviewSectionText.includes(k)),
-  )
-  check(
-    '도입 사례: 내연기관 차종·표기 없음',
-    ['BMW', '볼보', '포르쉐', '520i', 'XC60', '마칸', 'GLC', '가솔린'].every((k) => !reviewSectionText.includes(k)),
-  )
-  check(
-    '도입 사례: 딥 옵시디언 다크 케이스 레이아웃(배경 #0b0f17)',
-    await page.evaluate(() => getComputedStyle(document.getElementById('reviews')).backgroundColor === 'rgb(11, 15, 23)'),
-  )
+  await page.evaluate(() => localStorage.clear())
 
   // 6) 찜 토글 & 찜 목록 페이지
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
@@ -721,10 +667,10 @@ try {
   await page.click('[data-testid="wish-tesla-model-y-juniper"]')
   check('찜: 카드 하트 토글 → aria-pressed', (await page.getAttribute('[data-testid="wish-tesla-model-y-juniper"]', 'aria-pressed')) === 'true')
   check('찜: 헤더 배지 1', (await page.textContent('[data-testid="wishlist-count"]')).trim() === '1')
-  await page.click('[data-testid="wish-benz-eqb300"]')
+  await page.click('[data-testid="wish-tesla-model-y-lr"]')
   check('찜: 헤더 배지 2', (await page.textContent('[data-testid="wishlist-count"]')).trim() === '2')
-  const wishStored = await page.evaluate(() => JSON.parse(localStorage.getItem('mygarage.wishlist.v1') || '[]'))
-  check('찜: localStorage 저장(2개)', wishStored.length === 2 && wishStored.includes('tesla-model-y-juniper') && wishStored.includes('benz-eqb300'))
+  const wishStored = await page.evaluate(() => JSON.parse(localStorage.getItem('evon.wishlist.v1') || '[]'))
+  check('찜: localStorage 저장(2개)', wishStored.length === 2 && wishStored.includes('tesla-model-y-juniper') && wishStored.includes('tesla-model-y-lr'))
   await page.reload({ waitUntil: 'networkidle' })
   check('찜: 새로고침 후 유지(하트 활성)', (await page.getAttribute('[data-testid="wish-tesla-model-y-juniper"]', 'aria-pressed')) === 'true')
 
@@ -733,7 +679,7 @@ try {
   await page.waitForSelector('[data-testid="wishlist-grid"]')
   check('찜 페이지: 2대 표시', (await page.locator('[data-testid="wishlist-grid"] article').count()) === 2)
   check('찜 페이지: 총 2대 라벨', (await page.textContent('[data-testid="wishlist-total"]')).trim() === '2')
-  await page.click('[data-testid="wish-benz-eqb300"]')
+  await page.click('[data-testid="wish-tesla-model-y-lr"]')
   await page.waitForTimeout(100)
   check('찜 페이지: 하트 해제 → 1대', (await page.locator('[data-testid="wishlist-grid"] article').count()) === 1)
   await page.click('[data-testid="wish-tesla-model-y-juniper"]')
@@ -741,7 +687,7 @@ try {
   check('찜 페이지: 모두 해제 → 빈 상태', await page.isVisible('[data-testid="wishlist-empty"]'))
 
   // 상세 페이지 찜 버튼
-  await page.goto(`${BASE}/#/cars/benz-eqb300`, { waitUntil: 'networkidle' })
+  await page.goto(`${BASE}/#/cars/tesla-model-y-lr`, { waitUntil: 'networkidle' })
   await page.click('[data-testid="detail-wish"]')
   check('상세: 찜하기 버튼 토글', (await page.getAttribute('[data-testid="detail-wish"]', 'aria-pressed')) === 'true' && (await page.textContent('[data-testid="detail-wish"]')).includes('찜함'))
   check('상세: 헤더 찜 배지 1', (await page.textContent('[data-testid="wishlist-count"]')).trim() === '1')
@@ -749,7 +695,7 @@ try {
   // 상세 → 제안(apply-cta) 모달이 아닌 다른 카에서 신청 → 차량별 저장 확인
   await page.click('[data-testid="apply-cta"]')
   await page.waitForSelector('[data-testid="apply-form"]')
-  check('상세: 상단 "이 차로 신청하기" → 모달', (await page.textContent('[data-testid="apply-summary"]')).includes('EQB 300'))
+  check('상세: 상단 "이 차로 신청하기" → 모달', (await page.textContent('[data-testid="apply-summary"]')).includes('Model Y 롱레인지'))
   await page.keyboard.press('Escape')
   await page.waitForTimeout(150)
   check('모달: ESC 닫힘', !(await page.isVisible('[data-testid="modal-apply"]')))
@@ -774,15 +720,15 @@ try {
   await page.waitForURL('**/#/terms')
   await page.waitForSelector('[data-testid="legal-page"][data-doc="terms"]')
   check('약관: 푸터 클릭 → #/terms 렌더', page.url().endsWith('/#/terms') && (await page.textContent('[data-testid="legal-title"]')).trim() === '이용약관')
-  check('약관: 브라우저 타이틀', (await page.title()).includes('이용약관') && (await page.title()).includes('MY GARAGE'), await page.title())
-  check('약관: 시행일·버전 표기', (await page.textContent('[data-testid="legal-effective-date"]')).trim() === '2026년 12월 19일' && (await page.textContent('[data-testid="legal-page"]')).includes('v1.0'))
+  check('약관: 브라우저 타이틀', (await page.title()).includes('이용약관') && (await page.title()).includes('EV:ON'), await page.title())
+  check('약관: 시행일·버전 표기', (await page.textContent('[data-testid="legal-effective-date"]')).trim() === '2026년 12월 30일' && (await page.textContent('[data-testid="legal-page"]')).includes('v1.1'))
   check('약관: 프로토타입 안내', (await page.textContent('[data-testid="legal-prototype-notice"]')).includes('프로토타입'))
   const termsText = await page.textContent('[data-testid="legal-article"]')
   check(
     '약관: 필수 항목 포함(목적·자격·계약 성립·요금·보증금·금지행위·해지·면책·분쟁)',
     ['목적', '이용 자격', '계약의 성립', '요금', '보증금', '금지행위', '전대', '유상운송', '개조', '해지', '면책', '분쟁'].every((k) => termsText.includes(k)),
   )
-  check('약관: 운전면허·연령 기준(만 26세/만 30세) 기재', termsText.includes('운전면허') && termsText.includes('만 26세') && termsText.includes('만 30세'))
+  check('약관: 운전면허·연령 기준(만 26세) 기재', termsText.includes('운전면허') && termsText.includes('만 26세') && !termsText.includes('만 30세'))
   check('약관: 조항 섹션 17개', (await page.locator('[data-testid="legal-article"] section').count()) === 17, `${await page.locator('[data-testid="legal-article"] section').count()}개`)
   check('약관: 데스크톱 목차 17개', (await page.locator('[data-testid^="toc-desktop-"]').count()) === 17)
   check('약관: 가짜 사업자번호 없음 · 운영 준비 중 표기', !/\d{3}-\d{2}-\d{5}/.test(termsText) && termsText.includes('운영 준비 중'))
@@ -819,7 +765,7 @@ try {
   )
   check('개인정보: 상담·신청 입력 항목 기준(이용 기간·배송일·지역·문의 내용)', ['희망 이용 기간', '희망 배송일', '배송 지역', '문의 내용'].every((k) => privacyText.includes(k)))
   check('개인정보: 프로토타입은 브라우저 로컬 저장·외부 미전송 안내', privacyText.includes('로컬 저장소') && (await page.textContent('[data-testid="legal-prototype-notice"]')).includes('외부로 전송되지 않습니다'))
-  check('개인정보: 고객센터 연락처(Footer와 동일)', privacyText.includes('1600-0000') && privacyText.includes('hello@mygarage.kr'))
+  check('개인정보: 미개통 연락처는 준비 중으로 표기', privacyText.includes('전화 준비 중') && !privacyText.includes('1600-0000') && !/@[a-z]+\.kr/.test(privacyText))
   check('개인정보: 처리방침 문의처(보호책임자) 섹션', await page.isVisible('#officer'))
   await page.screenshot({ path: path.join(SHOTS, 'legal-privacy-desktop.png') })
 
@@ -832,7 +778,7 @@ try {
     '운영정책: 필수 항목 포함(최소 3개월·보증금 1개월분·보험 직접 가입·주행거리 무제한·정비·사고·과태료)',
     ['최소 이용기간', '3개월', '보증금', '1개월분', '직접 가입', '주행거리 무제한', '정비', '소모품', '사고', '과태료', '범칙금', '환급'].every((k) => policyText.includes(k)),
   )
-  check('운영정책: 중도 해지·위약금 기준', policyText.includes('중도 해지') && policyText.includes('위약금'))
+  check('운영정책: 중도 해지 위약금 30%·환급 5영업일 기준', policyText.includes('중도 해지') && policyText.includes('구독료의 30%') && policyText.includes('영업일 기준 5일 이내'))
   check('운영정책: 보험료 구독료 미포함(별도)', policyText.includes('월 구독료에 보험료는 포함되지 않습니다'))
   check('운영정책: 조항 섹션 12개', (await page.locator('[data-testid="legal-article"] section').count()) === 12, `${await page.locator('[data-testid="legal-article"] section').count()}개`)
   await page.screenshot({ path: path.join(SHOTS, 'legal-policy-desktop.png') })
@@ -875,7 +821,7 @@ try {
       firstGif: document.querySelector(`[data-testid="car-gif-${ids[0]}"]`)?.currentSrc || '',
       heroGif: document.querySelector('[data-testid="hero-slide-tesla-model-y-juniper"] img')?.currentSrc || '',
     }), CATALOG_VIDEO_IDS)
-    check('미니앱 시뮬레이션: .mp4 없을 때 EV 6대 전 차종 GIF로 대체', simState.gifs === 6 && simState.videos === 0, JSON.stringify(simState))
+    check('미니앱 시뮬레이션: .mp4 없을 때 EV 3대 전 차종 GIF로 대체', simState.gifs === 3 && simState.videos === 0, JSON.stringify(simState))
     check('미니앱 시뮬레이션: GIF src가 같은 차종 .gif 경로', simState.firstGif.endsWith('/videos/hero-model-y.gif') && simState.heroGif.endsWith('/videos/hero-model-y.gif'), `${simState.firstGif} | ${simState.heroGif}`)
     const simGifOk = await sim.evaluate(() => Array.from(document.querySelectorAll('[data-testid="car-grid"] img')).every((i) => i.complete && i.naturalWidth > 0))
     check('미니앱 시뮬레이션: GIF 이미지 정상 로드', simGifOk)
@@ -891,13 +837,13 @@ try {
   check('모바일: 가로 스크롤 없음 (홈)', overflow.sw <= overflow.iw, JSON.stringify(overflow))
   check('모바일: 헤더 + 찜/내 신청/문의 버튼 보임', (await m.isVisible('[data-testid="nav-wishlist"]')) && (await m.isVisible('[data-testid="nav-applications"]')) && (await m.isVisible('[data-testid="nav-contact"]')))
   check('모바일: 히어로 슬라이더 + CTA 보임', await m.isVisible('[data-testid="hero-detail-tesla-model-y-juniper"]'))
-  check('모바일: EV 차량 카드 6대 렌더', (await m.locator('[data-testid="car-grid"] article').count()) === 6)
+  check('모바일: EV 차량 카드 3대 렌더', (await m.locator('[data-testid="car-grid"] article').count()) === 3)
   await m.waitForTimeout(600)
-  check('모바일: EV 차량 카드 6대 주행 영상(<video>) 렌더', (await m.locator('[data-testid^="car-video-"]').count()) === 6, `videos=${await m.locator('[data-testid^="car-video-"]').count()}`)
+  check('모바일: EV 차량 카드 3대 주행 영상(<video>) 렌더', (await m.locator('[data-testid^="car-video-"]').count()) === 3, `videos=${await m.locator('[data-testid^="car-video-"]').count()}`)
   check('모바일: 히어로 <video> 로드', await m.evaluate(() => !!document.querySelector('[data-testid="hero-video-tesla-model-y-juniper"]')))
   check(
-    '모바일: 도입 사례 카드 6개 + 요약 바 표시',
-    (await m.locator('#reviews [data-testid^="review-r"]').count()) === 6 && (await m.isVisible('#reviews [data-testid="review-summary"]')),
+    '모바일: 이용 예시 카드 6개 + 안내 문구 표시',
+    (await m.locator('#reviews [data-testid^="review-r"]').count()) === 6 && (await m.isVisible('[data-testid="use-case-notice"]')),
   )
   const mReviewOv = await m.evaluate(() => {
     const vw = window.innerWidth
@@ -908,7 +854,7 @@ try {
     })
     return { vw, cards: cards.length, bad: bad.length, docW: document.documentElement.scrollWidth }
   })
-  check('모바일: 도입 사례 카드 6개 모두 화면 폭 안에 배치', mReviewOv.cards === 6 && mReviewOv.bad === 0 && mReviewOv.docW <= mReviewOv.vw, JSON.stringify(mReviewOv))
+  check('모바일: 이용 예시 카드 6개 모두 화면 폭 안에 배치', mReviewOv.cards === 6 && mReviewOv.bad === 0 && mReviewOv.docW <= mReviewOv.vw, JSON.stringify(mReviewOv))
   await m.click('[data-testid="hero-next"]')
   await m.waitForTimeout(1500)
   await m.screenshot({ path: path.join(SHOTS, 'hero-slide2-mobile.png') })
@@ -955,7 +901,7 @@ try {
   await m.click('[data-testid="apply-close"]')
   await m.waitForTimeout(150)
 
-  const mStored = await m.evaluate(() => JSON.parse(localStorage.getItem('mygarage.applications.v1') || '[]'))
+  const mStored = await m.evaluate(() => JSON.parse(localStorage.getItem('evon.applications.v1') || '[]'))
   check('모바일: 신청 1건 저장(Model Y 주니퍼)', mStored.length === 1 && mStored[0].carId === 'tesla-model-y-juniper' && mStored[0].term === 12)
 
   // ============================================== 모바일 — 약관·개인정보·운영정책
@@ -968,7 +914,7 @@ try {
     await m.waitForSelector(`[data-testid="legal-page"][data-doc="${slug}"]`)
     const ov = await m.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }))
     check(`모바일 ${title}: 가로 스크롤 없음`, ov.sw <= ov.iw, JSON.stringify(ov))
-    check(`모바일 ${title}: 제목·시행일 표시`, (await m.textContent('[data-testid="legal-title"]')).trim() === title && (await m.textContent('[data-testid="legal-effective-date"]')).trim() === '2026년 12월 19일')
+    check(`모바일 ${title}: 제목·시행일 표시`, (await m.textContent('[data-testid="legal-title"]')).trim() === title && (await m.textContent('[data-testid="legal-effective-date"]')).trim() === '2026년 12월 30일')
     check(`모바일 ${title}: 본문 렌더(조항 10개 이상)`, (await m.locator('[data-testid="legal-article"] section').count()) >= 10)
   }
 
@@ -1005,8 +951,8 @@ try {
   await page.waitForSelector('[data-testid="hero-slider"]')
   await page.mouse.move(640, 400) // 히어로 자동 넘김 일시정지
   await page.waitForTimeout(900)
-  await page.screenshot({ path: path.join(DOWNLOADS, 'car-sub-mvp-desktop.png') })
-  check('스크린샷: 데스크톱 저장', existsSync(path.join(DOWNLOADS, 'car-sub-mvp-desktop.png')))
+  await page.screenshot({ path: path.join(DOWNLOADS, 'home-desktop.png') })
+  check('스크린샷: 데스크톱 저장', existsSync(path.join(DOWNLOADS, 'home-desktop.png')))
 
   await page.evaluate(() => window.scrollTo({ top: document.getElementById('catalog').offsetTop - 70, behavior: 'instant' }))
   await page.waitForTimeout(500)
@@ -1018,8 +964,8 @@ try {
   await m.reload({ waitUntil: 'networkidle' })
   await m.waitForSelector('[data-testid="hero-slider"]')
   await m.waitForTimeout(900)
-  await m.screenshot({ path: path.join(DOWNLOADS, 'car-sub-mvp-mobile.png') })
-  check('스크린샷: 모바일 저장', existsSync(path.join(DOWNLOADS, 'car-sub-mvp-mobile.png')))
+  await m.screenshot({ path: path.join(DOWNLOADS, 'home-mobile.png') })
+  check('스크린샷: 모바일 저장', existsSync(path.join(DOWNLOADS, 'home-mobile.png')))
 
   await m.evaluate(() => window.scrollTo({ top: document.getElementById('catalog').offsetTop - 70, behavior: 'instant' }))
   await m.waitForTimeout(500)

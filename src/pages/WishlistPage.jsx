@@ -10,7 +10,7 @@ export default function WishlistPage() {
 
   return (
     <div className="mx-auto min-h-[60vh] max-w-[1200px] px-4 py-10 sm:px-6 sm:py-14" data-testid="wishlist-page">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">MY GARAGE · My wishlist</p>
+      <p className="text-xs font-bold text-brand">EV:ON · 찜한 차량</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
           찜한 차량{' '}
@@ -41,7 +41,7 @@ export default function WishlistPage() {
           </span>
           <p className="mt-4 text-lg font-bold">아직 찜한 차량이 없어요</p>
           <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-mute">
-            라인업에서 마음에 드는 차량 카드의 하트(♡)를 누르면 이곳에 저장됩니다.
+            차량 목록에서 마음에 드는 차량 카드의 하트(♡)를 누르면 이곳에 저장됩니다.
           </p>
           <Link
             to="/#catalog"
