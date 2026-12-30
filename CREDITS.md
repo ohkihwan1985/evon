@@ -12,7 +12,7 @@
 
 - 촬영: 2025-03-03, Santana Row (테슬라 쇼룸) — 2025년형 리프레시 Model Y(Juniper)
 - 라이선스: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) — https://creativecommons.org/licenses/by-sa/4.0/
-- 변경: 16:9 크롭·1344×756 리사이즈 후 WebP 변환, 첫 프레임을 입력으로 AI 주행 영상 생성
+- 변경: 16:9 크롭·1344×756 리사이즈 후 WebP 변환, 전면 사진 2장을 참고 이미지로 AI 주행 영상 생성
 - 표기: 차량 상세 페이지 이미지 안내 문구와 푸터에 출처 표기
 
 ## 테슬라 Model Y 롱레인지 (블랙, 20인치 휠 장착 차량, 연식 미상)
@@ -36,6 +36,6 @@
 
 ## AI 제작 미디어 (주행 영상)
 
-- `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`를 바탕으로 생성, 앞부분 전시장 장면(1초)은 잘라내고 도로 주행 장면만 사용
+- `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`, `juniper-front-low-dllu-3840.jpg`(Dllu, CC BY-SA 4.0)를 참고 이미지로 생성한 해안도로 주행 장면(1080p). 반복 재생이 이어지도록 끝부분을 처음과 겹쳐 편집
 - `public/videos/tesla-model-y-lr-2023.*`, `public/videos/tesla-model-y-rwd.*`: AI 생성 예시
 - 후처리(주니퍼 제외): 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간
