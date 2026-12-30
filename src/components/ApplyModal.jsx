@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Modal, { ModalHeader } from './Modal.jsx'
 import { addApplication } from '../lib/store.js'
+import { EXCESS_PER_KM, MILEAGE_PLANS, annualKmLabel, deltaLabel, monthlyFor } from '../data/mileage.js'
 import {
   cn,
   man,
@@ -34,7 +35,7 @@ function FieldError({ id, children }) {
   )
 }
 
-export default function ApplyModal({ car, open, onClose }) {
+export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmChange }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [term, setTerm] = useState(12)
@@ -71,6 +72,8 @@ export default function ApplyModal({ car, open, onClose }) {
 
   if (!car) return null
 
+  const monthly = monthlyFor(car, annualKm)
+
   const validate = () => {
     const next = {}
     if (name.trim().length < 2) next.name = '이름을 2자 이상 입력해 주세요.'
@@ -105,7 +108,8 @@ export default function ApplyModal({ car, open, onClose }) {
       model: car.model,
       shortName: car.shortName,
       image: car.images[0],
-      monthly: car.monthly,
+      monthly,
+      annualKm,
       name: name.trim(),
       phone,
       term,
@@ -145,7 +149,7 @@ export default function ApplyModal({ car, open, onClose }) {
                 {car.brandKo} {car.model}
               </p>
               <p className="mt-0.5 text-[13px] text-ink-soft">
-                월 <strong className="font-bold text-ink">{man(car.monthly)}</strong> · 보증금 {man(car.monthly)} (1개월분)
+                월 <strong className="font-bold text-ink">{man(monthly)}</strong> · 보증금 {man(monthly)} (1개월분)
               </p>
             </div>
           </div>
@@ -228,6 +232,27 @@ export default function ApplyModal({ car, open, onClose }) {
                 <p className="mt-2 text-xs text-ink-mute">3개월은 최소 이용 기간입니다. 이후에는 위약금 없이 반납할 수 있어요.</p>
               ) : null}
             </fieldset>
+
+            <div>
+              <label htmlFor="apply-mileage" className="mb-1.5 block text-[13px] font-bold">
+                연간 약정 주행거리 <span className="text-rose-500">*</span>
+              </label>
+              <select
+                id="apply-mileage"
+                name="annualKm"
+                value={annualKm}
+                onChange={(e) => onAnnualKmChange(Number(e.target.value))}
+                data-testid="apply-mileage"
+                className={cn(fieldBase, fieldOk)}
+              >
+                {MILEAGE_PLANS.map((p) => (
+                  <option key={p.km} value={p.km}>
+                    {annualKmLabel(p.km)} · 월 {man(car.monthly + p.delta)} ({deltaLabel(p.delta)})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-ink-mute">약정 거리를 넘기면 1km당 {EXCESS_PER_KM}원이 추가되며 반납할 때 정산합니다.</p>
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
@@ -367,12 +392,12 @@ export default function ApplyModal({ car, open, onClose }) {
 
           <div className="mt-5 rounded-2xl border border-line bg-mist/60 p-4 text-[13px]">
             <div className="flex items-center justify-between">
-              <span className="text-ink-soft">월 구독료 (부가세 포함)</span>
-              <span className="font-bold">월 {man(car.monthly)}</span>
+              <span className="text-ink-soft">월 구독료 (부가세 포함 · {annualKmLabel(annualKm)})</span>
+              <span className="font-bold">월 {man(monthly)}</span>
             </div>
             <div className="mt-1.5 flex items-center justify-between">
               <span className="text-ink-soft">보증금 (1개월분 · 반납 후 정산)</span>
-              <span className="font-bold">{man(car.monthly)}</span>
+              <span className="font-bold">{man(monthly)}</span>
             </div>
             <div className="mt-1.5 flex items-center justify-between">
               <span className="text-ink-soft">배송비</span>
@@ -421,6 +446,10 @@ export default function ApplyModal({ car, open, onClose }) {
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">이용 기간</dt>
                 <dd className="font-semibold">{created?.term}개월</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-soft">약정 주행거리</dt>
+                <dd className="font-semibold">{created ? annualKmLabel(created.annualKm) : ''}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">희망 배송일</dt>

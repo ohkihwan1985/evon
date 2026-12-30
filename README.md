@@ -36,23 +36,23 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 | 경로 | 화면 | 주요 파일 |
 | --- | --- | --- |
 | `/` | 메인 (히어로 슬라이더 · 혜택 · 카탈로그/필터 · 이용 예시 · 6단계 · FAQ · CTA) | `src/pages/HomePage.jsx` |
-| `/cars/:id` | 차량 상세 (갤러리 · 핵심 조건표 · 주행거리 계산기 · 비용 비교 · 6단계 · FAQ · 이용 예시 3건 · 하단 고정 바) | `src/pages/CarDetailPage.jsx` |
+| `/cars/:id` | 차량 상세 (갤러리 · 핵심 조건표 · 주행거리별 요금 · 비용 비교 · 6단계 · FAQ · 이용 예시 3건 · 하단 고정 바) | `src/pages/CarDetailPage.jsx` |
 | `/wishlist` | 찜한 차량 | `src/pages/WishlistPage.jsx` |
 | `/applications` | 내 신청 (확인 · 취소 · 삭제) + 문의 내역 | `src/pages/ApplicationsPage.jsx` |
 | `/terms` | 이용약관 (목차 · 조항 스크롤 · 뒤로가기/홈 이동) | `src/pages/TermsPage.jsx` · `src/data/legal.js` |
 | `/privacy` | 개인정보처리방침 | `src/pages/PrivacyPage.jsx` · `src/data/legal.js` |
-| `/policy` | 구독 운영정책 (최소 3개월 · 보증금 1개월분 · 보험 직접 가입 · 주행거리 무제한 · 정비/사고/과태료) | `src/pages/PolicyPage.jsx` · `src/data/legal.js` |
+| `/policy` | 구독 운영정책 (최소 3개월 · 보증금 1개월분 · 보험 직접 가입 · 약정 주행거리 · 정비/사고/과태료) | `src/pages/PolicyPage.jsx` · `src/data/legal.js` |
 | 그 외 | 404 | `src/pages/NotFoundPage.jsx` |
 
 ## 주요 컴포넌트
 
 - `HeroSlider` — 대표 전기차 3종(Model Y 주니퍼 · Model Y RWD · Model Y 롱레인지) 자동/수동 슬라이드. 주행 영상 재생, `prefers-reduced-motion`이면 사진으로 대체
-- `TrustStrip` — 기본 조건 4개(Model Y 3대 · 초과 요금 0원 · 보증금 1개월 · 3개월 이후 반납/교체)
+- `TrustStrip` — 기본 조건 4개(Model Y 3대 · 연 2만km 기준 · 보증금 1개월 · 3개월 이후 반납/교체)
 - `Catalog` — 정렬(추천순/낮은 가격순/높은 가격순/짧은 주행거리순) · 칩(전체/새로 입고) · 월 구독료 범위(120만 미만/120~130만/130만 이상)
 - `CarCard` — **전 3대 전기차 주행 영상 카드**(`CAR_VIDEOS`의 `.mp4` → HEAD 200이면 `<video autoPlay muted loop playsInline poster>`, 미니앱은 `.gif` 대체), 차량 기본 정보(연식·주행거리·승차 인원) + 세금계산서 발행 태그, 찜 하트 토글(localStorage), `새로 입고` 뱃지
 - `Gallery` — 상세 이미지 슬라이더(화살표·썸네일·키보드 ←/→)
-- `RangeCalculator` — 주행거리 비용 계산기(월 500~4,000km). 타사 평균 1,700km 한도·초과 1km당 200원 가정과 비교
-- `CostCompareTable` — 직접 보유 vs 구독 포함 비교(자동차세·정기점검·소모품·고장 수리·정비 공임·배송비·주행거리 초과는 포함, 보험료는 고객 직접 가입)
+- `MileagePlans` — 연간 약정 주행거리(2만~4만km, 초과 1km당 250원) 선택. 고른 거리에 따라 상세·하단 바·신청서의 월 구독료와 보증금이 함께 바뀜. 요금표는 `src/data/mileage.js`
+- `CostCompareTable` — 직접 보유 vs 구독 포함 비교(자동차세·정기점검·소모품·고장 수리·정비 공임·배송비는 포함, 보험료는 고객 직접 가입)
 - `ProcessSteps` — 이용 절차 6단계
 - `FaqAccordion` — 접근성 있는 아코디언(`aria-expanded`/`aria-controls`)
 - `BottomBar` — 상세 하단 고정 바(월 구독료 · 배송 시작일 · `이 차로 신청하기`)
@@ -66,7 +66,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 ## 데이터 (`src/data/cars.js`)
 
 - 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 139만 · Model Y 롱레인지(2024) 123만 · Model Y RWD 119만 (월 119~139만 원 **부가세 포함**, 내연기관·하이브리드 없음)
-- 공통 조건: 주행거리 무제한 · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
+- 공통 조건: 연 2만km 기준(약정 거리별 요금) · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
 - 이용 예시(`USE_CASES`): 개인·가족·개인사업자·법인 상황별 가상 예시 6건
 - 배송 시작일은 `오늘 + 차량별 리드타임(영업일)` 으로 계산 (`src/lib/format.js`의 `earliestDelivery`)
 - localStorage 키: `evon.wishlist.v1`, `evon.applications.v1`, `evon.inquiries.v1` · 접수번호 형식 `EV-YYYYMMDD-XXXX`. 이전 `mygarage.*` 데이터는 첫 방문 때 자동으로 옮겨집니다

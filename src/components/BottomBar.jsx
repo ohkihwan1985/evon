@@ -1,7 +1,8 @@
 import { man, dateKo, cn } from '../lib/format.js'
+import { annualKmLabel } from '../data/mileage.js'
 import { IconHeart, IconArrowRight } from './Icons.jsx'
 
-export default function BottomBar({ car, earliest, wished, onApply, onWish }) {
+export default function BottomBar({ monthly, annualKm, earliest, wished, onApply, onWish }) {
   return (
     <div
       data-testid="bottom-bar"
@@ -9,14 +10,14 @@ export default function BottomBar({ car, earliest, wished, onApply, onWish }) {
     >
       <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:gap-5 sm:px-6">
         <div className="min-w-0">
-          <p className="hidden text-[11px] text-ink-mute sm:block">월 구독료 (부가세 포함)</p>
+          <p className="hidden text-[11px] text-ink-mute sm:block">월 구독료 (부가세 포함 · {annualKmLabel(annualKm)})</p>
           <p className="text-[17px] font-extrabold leading-tight tracking-tight sm:text-xl" data-testid="bottom-bar-price">
-            월 {man(car.monthly)}
+            월 {man(monthly)}
           </p>
           <p className="text-[11px] text-ink-mute sm:hidden" data-testid="bottom-bar-delivery-mobile">
-            부가세 포함 · {dateKo(earliest)}부터 배송
+            {annualKmLabel(annualKm)} · {dateKo(earliest)}부터 배송
           </p>
-          <p className="hidden text-[11px] text-ink-mute sm:block">보증금 {man(car.monthly)} (1개월분)</p>
+          <p className="hidden text-[11px] text-ink-mute sm:block">보증금 {man(monthly)} (1개월분)</p>
         </div>
 
         <div className="hidden h-10 w-px bg-line md:block" />

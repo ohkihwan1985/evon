@@ -3,7 +3,7 @@ import { PROCESS_STEPS, IMG } from '../data/cars.js'
 const LIFESTYLE = [
   { src: IMG('tesla-model-y-lr-2023-2'), title: '충전 방법까지 안내', desc: '전기차 구독의 충전 안내까지 챙겨드립니다.' },
   { src: IMG('tesla-model-y-juniper-3'), title: '전용 매니저 문 앞 탁송', desc: '원하는 날짜에 사무실·집 앞까지. 수도권은 무료입니다.' },
-  { src: IMG('tesla-model-y-rwd-1'), title: '주행거리 무제한 구독', desc: '장거리 출퇴근·여행이 많은 달에도 초과 요금이 없습니다.' },
+  { src: IMG('tesla-model-y-rwd-1'), title: '타는 만큼 고르는 요금', desc: '1년에 탈 거리를 고르면 그에 맞춰 월 구독료가 정해집니다.' },
 ]
 
 export default function ProcessSteps({ withLifestyle = true }) {

@@ -6,7 +6,8 @@ import { toggleWishlist, useIsWished } from '../lib/store.js'
 import Gallery from '../components/Gallery.jsx'
 import BottomBar from '../components/BottomBar.jsx'
 import ApplyModal from '../components/ApplyModal.jsx'
-import RangeCalculator from '../components/RangeCalculator.jsx'
+import MileagePlans from '../components/MileagePlans.jsx'
+import { BASE_ANNUAL_KM, EXCESS_PER_KM, PLAN_RANGE_LABEL, annualKmLabel, monthlyFor } from '../data/mileage.js'
 import CostCompareTable from '../components/CostCompareTable.jsx'
 import ProcessSteps from '../components/ProcessSteps.jsx'
 import FaqAccordion from '../components/FaqAccordion.jsx'
@@ -37,12 +38,14 @@ export default function CarDetailPage() {
   const { id } = useParams()
   const car = CARS.find((c) => c.id === id)
   const [applyOpen, setApplyOpen] = useState(false)
+  const [annualKm, setAnnualKm] = useState(BASE_ANNUAL_KM)
   const wished = useIsWished(id)
 
   if (!car) return <NotFoundPage />
 
   const earliest = earliestDelivery(car.deliveryLeadDays)
   const earliestIso = toISODate(earliest)
+  const monthly = monthlyFor(car, annualKm)
 
   const conditionRows = [
     { key: 'term', label: '이용 기간', value: '3 / 6 / 12 / 24 / 36개월 중 선택', note: '3개월 이후 위약금 없는 자유 반납', icon: 'calendar' },
@@ -54,11 +57,11 @@ export default function CarDetailPage() {
       icon: 'truck',
     },
     { key: 'deliveryArea', label: '배송 지역 · 배송비', value: '수도권(서울 · 경기 · 인천) 무료 배송', note: '지방은 상담 후 협의', icon: 'pin' },
-    { key: 'mileage', label: '주행거리 제한', value: '월 주행거리 무제한', note: '초과 요금 0원 · 전 구간 동일', icon: 'gauge' },
+    { key: 'mileage', label: '약정 주행거리', value: `${annualKmLabel(annualKm)} (${PLAN_RANGE_LABEL} 중 선택)`, note: `약정 거리에 따라 월 구독료가 달라집니다 · 초과 시 1km당 ${EXCESS_PER_KM}원`, icon: 'gauge' },
     {
       key: 'deposit',
       label: '보증금',
-      value: `월 구독료 1개월분 — ${man(car.monthly)}`,
+      value: `월 구독료 1개월분 — ${man(monthly)}`,
       note: '반납 후 차량 상태 확인 뒤 정산 · 환급',
       icon: 'wallet',
     },
@@ -137,11 +140,11 @@ export default function CarDetailPage() {
                 <div>
                   <p className="text-xs font-medium text-white/55">월 구독료 (부가세 포함)</p>
                   <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight" data-testid="detail-price">
-                    월 {man(car.monthly)}
+                    월 {man(monthly)}
                   </p>
                 </div>
                 <p className="text-right text-xs leading-relaxed text-white/55">
-                  보증금 {man(car.monthly)}
+                  보증금 {man(monthly)}
                   <br />
                   (1개월분 · 반납 후 정산)
                 </p>
@@ -149,7 +152,7 @@ export default function CarDetailPage() {
               <div className="mt-4 flex flex-wrap gap-1.5 border-t border-titanium/50 pt-3.5 text-[11px] font-semibold text-white/70">
                 <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70">사업자·법인 세금계산서 발행</span>
                 <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70">전용 매니저 탁송</span>
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70">주행거리 무제한</span>
+                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70" data-testid="detail-mileage">{annualKmLabel(annualKm)} 약정</span>
               </div>
             </div>
 
@@ -168,8 +171,8 @@ export default function CarDetailPage() {
               </li>
               <li className="flex items-center gap-2.5">
                 <IconGauge className="h-4 w-4 text-brand" />
-                <span className="text-ink-soft">주행거리</span>
-                <strong className="ml-auto font-bold">무제한</strong>
+                <span className="text-ink-soft">약정 주행거리</span>
+                <strong className="ml-auto font-bold">{annualKmLabel(annualKm)}</strong>
               </li>
               <li className="flex items-center gap-2.5">
                 <IconShield className="h-4 w-4 text-brand" />
@@ -263,9 +266,9 @@ export default function CarDetailPage() {
           </div>
         </section>
 
-        {/* 주행거리 계산기 */}
+        {/* 약정 주행거리별 요금 */}
         <div className="mt-14">
-          <RangeCalculator />
+          <MileagePlans car={car} annualKm={annualKm} onChange={setAnnualKm} />
         </div>
 
         {/* 비용 비교표 */}
@@ -303,9 +306,16 @@ export default function CarDetailPage() {
         heading="이렇게 이용할 수 있어요"
       />
 
-      <ApplyModal car={car} open={applyOpen} onClose={() => setApplyOpen(false)} />
-      <BottomBar
+      <ApplyModal
         car={car}
+        open={applyOpen}
+        onClose={() => setApplyOpen(false)}
+        annualKm={annualKm}
+        onAnnualKmChange={setAnnualKm}
+      />
+      <BottomBar
+        monthly={monthly}
+        annualKm={annualKm}
         earliest={earliest}
         wished={wished}
         onApply={() => setApplyOpen(true)}

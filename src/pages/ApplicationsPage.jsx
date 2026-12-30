@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CARS } from '../data/cars.js'
 import { cancelApplication, removeApplication, useApplications, useInquiries } from '../lib/store.js'
+import { annualKmLabel } from '../data/mileage.js'
 import { cn, man, dateKoFull, formatCreatedAt } from '../lib/format.js'
 import { IconDoc, IconArrowRight, IconCheck, IconChat, IconClose, IconTrash } from '../components/Icons.jsx'
 
@@ -123,6 +124,12 @@ export default function ApplicationsPage() {
                         <dt className="text-ink-mute">희망 이용 기간</dt>
                         <dd className="mt-0.5 font-bold">{app.term}개월</dd>
                       </div>
+                      {app.annualKm ? (
+                        <div>
+                          <dt className="text-ink-mute">약정 주행거리</dt>
+                          <dd className="mt-0.5 font-bold">{annualKmLabel(app.annualKm)}</dd>
+                        </div>
+                      ) : null}
                       <div>
                         <dt className="text-ink-mute">희망 배송일</dt>
                         <dd className="mt-0.5 font-bold">{dateKoFull(app.deliveryDate)}</dd>

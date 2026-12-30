@@ -17,7 +17,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-              개인·개인사업자·법인을 위한 100% 전기차 구독. 주행거리 무제한, 전용 매니저 탁송, 3개월 이후 자유
+              개인·개인사업자·법인을 위한 100% 전기차 구독. 연간 주행거리에 맞춘 요금, 전용 매니저 탁송, 3개월 이후 자유
               반납·교체, 사업자·법인 세금계산서 발행까지. 모든 요금은 부가세 포함입니다. 자동차세·정비까지 한 계약으로 해결하고, 보험은 직접 가입하시면 됩니다.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1.5 text-xs text-white/70 ring-1 ring-titanium/60">

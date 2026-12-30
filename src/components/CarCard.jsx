@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { man, km, cn } from '../lib/format.js'
 import { toggleWishlist, useIsWished } from '../lib/store.js'
 import { IconHeart, IconArrowRight } from './Icons.jsx'
-import { BRAND_KO, CAR_VIDEOS } from '../data/cars.js'
+import { BRAND_KO, CAR_VIDEOS, videoPoster } from '../data/cars.js'
+import { BASE_LABEL } from '../data/mileage.js'
 
 export default function CarCard({ car }) {
   const wished = useIsWished(car.id)
@@ -45,7 +46,7 @@ export default function CarCard({ car }) {
           showVideo ? (
             <video
               src={clip}
-              poster={car.images[0]}
+              poster={videoPoster(CAR_VIDEOS[car.id])}
               autoPlay
               muted
               loop
@@ -140,7 +141,7 @@ export default function CarCard({ car }) {
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4 pb-0.5">
           <div>
-            <p className="text-[11px] font-medium text-ink-mute">월 구독료 (부가세 포함)</p>
+            <p className="text-[11px] font-medium text-ink-mute">월 구독료 ({BASE_LABEL} · 부가세 포함)</p>
             <p className="mt-0.5 text-[22px] font-extrabold leading-none tracking-tight">
               월 {man(car.monthly)}
             </p>

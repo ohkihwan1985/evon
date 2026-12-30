@@ -87,7 +87,7 @@ export default function Catalog() {
               지금 구독 가능한 Model Y 3대
             </h2>
             <p className="mt-2 text-sm text-ink-soft sm:text-[15px]">
-              테슬라 Model Y만 운영합니다. 요금은 모두 부가세 포함 월 구독료이며, 개인·개인사업자·법인 모두 같은 조건입니다.
+              테슬라 Model Y만 운영합니다. 요금은 연 2만km 기준, 부가세 포함 월 구독료이며 개인·개인사업자·법인 모두 같은 조건입니다.
             </p>
             <p className="mt-1 text-xs text-ink-mute">카드의 주행 영상은 AI로 제작한 예시이며, 상세 페이지에서 실차 사진을 볼 수 있습니다.</p>
           </div>

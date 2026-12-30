@@ -52,7 +52,7 @@ export default function HomePage() {
                   3개월 뒤엔 바꿔 타도 됩니다.
                 </h2>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/65 sm:text-[15px]">
-                  개인·개인사업자·법인 모두 같은 조건 — 주행거리 무제한 · 전용 매니저 탁송 · 보증금 1개월.
+                  개인·개인사업자·법인 모두 같은 조건 — 연간 주행거리에 맞춘 요금 · 전용 매니저 탁송 · 보증금 1개월.
                   사업자·법인은 세금계산서 발행까지.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">

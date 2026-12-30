@@ -175,8 +175,8 @@ try {
   check('차별화: 히어로 에디토리얼 스플릿 레이아웃', (await page.getAttribute('[data-testid="hero-slider"]', 'data-layout')) === 'editorial-split')
   const fleetText = await page.textContent('[data-testid="service-standard"]')
   check(
-    '차별화: 구독 스탠다드 조건 4개(전기차 3대·초과 0원·보증금 1개월·3개월 교체)',
-    ['3', '모두 100% 전기차', '테슬라', '주행거리 초과 요금', '보증금', '1개월', '3', '교체', '부가세 포함'].every((k) => fleetText.includes(k)),
+    '차별화: 구독 스탠다드 조건 4개(전기차 3대·연 2만km 기준·보증금 1개월·3개월 교체)',
+    ['3', '모두 100% 전기차', '테슬라', '2만km', '연간 기준 주행거리', '보증금', '1개월', '3', '교체', '부가세 포함'].every((k) => fleetText.includes(k)),
   )
   const mintLeft = await page.evaluate(() => {
     const bad = ['rgb(89, 240, 195)', 'rgb(79, 255, 176)', 'rgb(31, 94, 255)']
@@ -209,6 +209,7 @@ try {
   check('요금: 카드 3대 모두 부가세 포함 표기', await page.locator('[data-testid="car-grid"] article').evaluateAll((els) => els.every((e) => e.textContent.includes('부가세 포함'))))
   check('요금: FAQ에 부가세 포함 안내', homeBodyText.includes('모두 부가세 포함 금액입니다'))
   check('라인업: Model Y만 표시(EQB·벤츠·Model 3 없음)', !/EQB|벤츠|Mercedes|Model 3|하이랜드|퍼포먼스|세단/i.test(homeBodyText))
+  check('홈: 무제한·추가 요금 없음 문구 없음', !/무제한|추가 요금이 없|초과 요금이 없/.test(await page.evaluate(() => document.body.textContent)))
   check('주행거리: 해외 기준 수치 잔재 없음', !/(533|629|511|507|455)km/.test(homeBodyText))
   check('홈: 내비 찜/내 신청/문의 존재', (await page.isVisible('[data-testid="nav-wishlist"]')) && (await page.isVisible('[data-testid="nav-applications"]')) && (await page.isVisible('[data-testid="nav-contact"]')))
 
@@ -333,12 +334,11 @@ try {
   check('상세(Model Y 롱레인지): 제목/가격 표시', (await page.textContent('h1')).includes('Model Y 롱레인지') && (await page.textContent('[data-testid="detail-price"]')).includes('123만 원'))
 
   // 히어로 주행 영상 <video> 점검 (autoPlay muted loop playsInline + poster + 슬라이드별 서로 다른 클립)
-  check('히어로: Model Y 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-juniper'] && heroVideos['tesla-model-y-juniper'].isVideo && heroVideos['tesla-model-y-juniper'].src.includes('/videos/hero-model-y.mp4') && heroVideos['tesla-model-y-juniper'].poster.includes('tesla-model-y-juniper-1.webp'), JSON.stringify(heroVideos['tesla-model-y-juniper']))
-  check('히어로: Model Y RWD·Model Y 롱레인지 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-rwd'] && !!heroVideos['tesla-model-y-lr'] && heroVideos['tesla-model-y-rwd'].src.includes('/videos/tesla-model-y-rwd.mp4') && heroVideos['tesla-model-y-lr'].src.includes('/videos/tesla-model-y-lr-2023.mp4') && heroVideos['tesla-model-y-rwd'].poster.includes('tesla-model-y-rwd-1.webp') && heroVideos['tesla-model-y-lr'].poster.includes('tesla-model-y-lr-2023-1.webp'), JSON.stringify(heroVideos))
+  check('히어로: Model Y 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-juniper'] && heroVideos['tesla-model-y-juniper'].isVideo && heroVideos['tesla-model-y-juniper'].src.includes('/videos/hero-model-y.mp4') && heroVideos['tesla-model-y-juniper'].poster.includes('hero-model-y-poster.webp'), JSON.stringify(heroVideos['tesla-model-y-juniper']))
+  check('히어로: Model Y RWD·Model Y 롱레인지 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-rwd'] && !!heroVideos['tesla-model-y-lr'] && heroVideos['tesla-model-y-rwd'].src.includes('/videos/tesla-model-y-rwd.mp4') && heroVideos['tesla-model-y-lr'].src.includes('/videos/tesla-model-y-lr-2023.mp4') && heroVideos['tesla-model-y-rwd'].poster.includes('tesla-model-y-rwd-poster.webp') && heroVideos['tesla-model-y-lr'].poster.includes('tesla-model-y-lr-2023-poster.webp'), JSON.stringify(heroVideos))
   check('히어로: <video> muted·loop·playsInline 속성', Object.values(heroVideos).every((v) => v && v.muted && v.loop && v.playsInline), JSON.stringify(Object.fromEntries(Object.entries(heroVideos).map(([k, v]) => [k, v && { m: v.muted, l: v.loop, p: v.playsInline }]))))
   check('히어로: 슬라이드별 영상 3개 서로 다름', new Set(Object.values(heroVideos).map((v) => v && v.src)).size === 3, Object.values(heroVideos).map((v) => v && v.src.split('/').pop()).join(','))
   check('브랜드: 이전 브랜드명(MY GARAGE) 잔재 없음(상세)', !(await page.evaluate(() => document.body.innerText.includes('MY GARAGE') || document.body.innerHTML.includes('마이개러지'))))
-  check('브랜드: 상세 계산기 브랜드명', (await page.textContent('[data-testid="our-cost-card"]')).includes('EV:ON 구독') && (await page.textContent('[data-testid="savings-card"]')).includes('EV:ON'))
   check('상세: 이용 예시 카드 3개(limit)', (await page.locator('#reviews [data-testid^="review-r"]').count()) === 3 && (await page.textContent('#reviews')).includes('실제 고객 후기가 아닙니다'))
   const detailBody = await page.textContent('[data-testid="car-detail"]')
   check('상세(EV): 전기차(EV) 뱃지·에너지·파워트레인 표기', detailBody.includes('전기차 (EV)') && detailBody.includes('에너지') && detailBody.includes('파워트레인 · 트림') && detailBody.includes('전기 (EV)'))
@@ -370,51 +370,34 @@ try {
   // 핵심 조건표
   const condText = await page.textContent('[data-testid="condition-table"]')
   check('상세: 핵심 조건표 6행', (await page.locator('[data-testid="condition-table"] dl > div').count()) === 6)
-  check('상세: 조건 — 주행거리 무제한', condText.includes('월 주행거리 무제한'))
+  check('상세: 조건 — 연 2만km 기준 약정·초과 단가', condText.includes('연 2만km') && condText.includes('초과 시 1km당 250원'))
   check('상세: 조건 — 3~36개월', condText.includes('3 / 6 / 12 / 24 / 36개월'))
   check('상세: 조건 — 수도권 무료 배송', condText.includes('수도권(서울 · 경기 · 인천) 무료 배송'))
   check('상세: 조건 — 보증금 123만 원', condText.includes('123만 원'))
   check('상세: 조건 — 종합보험', condText.includes('종합보험'))
 
-  // 주행거리 계산기 — 사이드-바이-사이드 비교 매트릭스(대시보드형)
-  await page.locator('[data-testid="range-slider"]').scrollIntoViewIfNeeded()
-  check(
-    '계산기: 2열 사이드-바이-사이드 비교 매트릭스(테이블)',
-    await page.evaluate(() => {
-      const other = document.querySelector('[data-testid="other-cost-card"]')
-      const ours = document.querySelector('[data-testid="our-cost-card"]')
-      return (
-        !!other && !!ours && other.tagName === 'TH' && ours.tagName === 'TH' &&
-        other.parentElement === ours.parentElement &&
-        !!other.closest('table') && other.closest('table') === ours.closest('table') &&
-        document.querySelector('[data-testid="other-annual-cost"]').tagName === 'TD' &&
-        document.querySelector('[data-testid="our-annual-cost"]').tagName === 'TD'
-      )
-    }),
-  )
-  check('계산기: 기본 2,500km', (await page.textContent('[data-testid="range-value"]')).trim() === '월 2,500km')
-  check('계산기: 2,500km 타사 연간 1,920,000원', (await page.textContent('[data-testid="other-annual-cost"]')).trim() === '1,920,000원', await page.textContent('[data-testid="other-annual-cost"]'))
-  check('계산기: 2,500km 우리 연간 0원', (await page.textContent('[data-testid="our-annual-cost"]')).trim() === '0원')
-  check('계산기: 2,500km 절약 1,920,000원', (await page.textContent('[data-testid="savings-amount"]')).trim() === '1,920,000원')
-
-  await page.locator('[data-testid="range-slider"]').fill('4000')
-  await page.waitForTimeout(80)
-  check('계산기: 4,000km → 월 초과 2,300km 안내', (await page.textContent('[data-testid="other-detail"]')).includes('2,300km'))
-  check('계산기: 4,000km → 타사 연간 5,520,000원', (await page.textContent('[data-testid="other-annual-cost"]')).trim() === '5,520,000원', await page.textContent('[data-testid="other-annual-cost"]'))
-  check('계산기: 4,000km → 절약 5,520,000원', (await page.textContent('[data-testid="savings-amount"]')).trim() === '5,520,000원')
-  check('계산기: 4,000km 값 표시', (await page.textContent('[data-testid="range-value"]')).trim() === '월 4,000km')
-
-  await page.locator('[data-testid="range-slider"]').fill('900')
-  await page.waitForTimeout(80)
-  check('계산기: 900km(한도 이내) 타사 추가 0원', (await page.textContent('[data-testid="other-annual-cost"]')).trim() === '0원')
-  check('계산기: 900km 안내 문구', (await page.textContent('[data-testid="other-detail"]')).includes('초과 0km'))
-
-  await page.click('[data-testid="range-preset-1700"]')
-  await page.waitForTimeout(80)
-  check('계산기: 프리셋 1,700km → 0원', (await page.textContent('[data-testid="other-annual-cost"]')).trim() === '0원' && (await page.textContent('[data-testid="range-value"]')).trim() === '월 1,700km')
+  // 연간 약정 주행거리별 요금
+  const txt = async (id) => (await page.textContent(`[data-testid="${id}"]`)).trim()
+  check('주행거리 요금: 약정 4개(연 2만km 미만 없음)', (await page.locator('[data-testid^="mileage-plan-"]').count()) === 4 && !(await page.isVisible('[data-testid="mileage-plan-10000"]')) && !(await page.isVisible('[data-testid="mileage-plan-15000"]')))
+  check('주행거리 요금: 기본 = 연 2만km·123만 원', (await txt('mileage-selected')).startsWith('연 2만km') && (await txt('mileage-price')) === '월 123만 원')
+  for (const [plan, price] of [[25000, 128], [40000, 143], [30000, 133]]) {
+    await page.click(`[data-testid="mileage-plan-${plan}"]`)
+    const want = `월 ${price}만 원`
+    const shown = [await txt('mileage-price'), await txt('detail-price'), await txt('bottom-bar-price')]
+    check(`주행거리 요금: ${plan}km → ${want} (요금표·상단·하단 바 일치)`, shown.every((v) => v === want), shown.join(' / '))
+  }
+  const cond30 = await page.textContent('[data-testid="condition-table"]')
+  check('주행거리 요금: 연 3만km 선택 시 조건표·보증금 연동', cond30.includes('연 3만km') && cond30.includes('133만 원'))
+  await page.locator('[data-testid="mileage-plan-30000"] input').focus()
+  await page.keyboard.press('ArrowLeft')
+  check('주행거리 요금: 키보드로 변경(연 2.5만km)', (await txt('mileage-selected')).startsWith('연 2.5만km'))
+  check('주행거리 요금: 초과·기간 비례 안내', (await txt('mileage-note')).includes('1km당 250원') && (await txt('mileage-note')).includes('10,000km'))
+  check('상세: 무제한·추가 요금 0원 문구 없음', !/무제한|추가 요금 0원|초과 요금 0원|초과 요금이 없/.test(await page.evaluate(() => document.body.textContent)))
+  await page.locator('[data-testid="mileage-plans"]').screenshot({ path: path.join(SHOTS, 'mileage-plans-desktop.png') })
+  await page.click('[data-testid="mileage-plan-20000"]')
 
   // 비용 비교표 / 6단계 / FAQ
-  check('비용 비교표: 8행', (await page.locator('[data-testid^="cost-row-"]').count()) === 8)
+  check('비용 비교표: 7행', (await page.locator('[data-testid^="cost-row-"]').count()) === 7)
   const costText = await page.textContent('[data-testid="cost-table"]')
   check('비용 비교표: 자동차세·정기점검·소모품·고장 수리·정비 공임·배송 포함', ['자동차세', '정기점검', '소모품', '고장 수리', '정비 공임', '배송비'].every((k) => costText.includes(k)))
   check('6단계: 단계 6개', (await page.locator('[data-testid^="process-step-"]').count()) === 6)
@@ -458,6 +441,8 @@ try {
   check('신청 모달: 전화번호 자동 하이픈', formattedPhone === '010-0000-0000', formattedPhone)
   await page.click('[data-testid="apply-term-24"]')
   check('신청 모달: 이용 기간 24개월 선택', (await page.getAttribute('[data-testid="apply-term-24"]', 'aria-checked')) === 'true')
+  await page.selectOption('[data-testid="apply-mileage"]', '30000')
+  check('신청 모달: 연 3만km 선택 → 133만 원', (await page.textContent('[data-testid="apply-summary"]')).includes('133만 원'))
   const dateMin = await page.getAttribute('[data-testid="apply-delivery-date"]', 'min')
   const dateVal = await page.inputValue('[data-testid="apply-delivery-date"]')
   check('신청 모달: 배송일 최소값 = 기본값', dateMin === dateVal && /^\d{4}-\d{2}-\d{2}$/.test(dateVal), `${dateVal} (min ${dateMin})`)
@@ -485,18 +470,19 @@ try {
   const ticket = (await page.textContent('[data-testid="apply-ticket"]')).trim()
   check('신청 모달: 접수번호 발급', /^EV-\d{8}-\d{4}$/.test(ticket), ticket)
   const successText = await page.textContent('[data-testid="apply-success-summary"]')
-  check('신청 모달: 완료 요약에 차량/기간/지역', successText.includes('Model Y 롱레인지') && successText.includes('24개월') && successText.includes('경기'))
+  check('신청 모달: 완료 요약에 차량/기간/지역', successText.includes('Model Y 롱레인지') && successText.includes('24개월') && successText.includes('경기') && successText.includes('연 3만km') && successText.includes('133만 원'))
   await page.screenshot({ path: path.join(SHOTS, 'apply-success-desktop.png') })
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('evon.applications.v1') || '[]'))
   check('localStorage: 신청 내역 1건 저장', stored.length === 1 && stored[0].id === ticket && stored[0].status === '접수 완료')
-  check('localStorage: 신청 필드 저장', stored[0].name === '홍길동' && stored[0].term === 24 && stored[0].region === '경기' && stored[0].phone === '010-0000-0000' && stored[0].memo === '오후 6시 이후 배송 희망')
+  check('localStorage: 신청 필드 저장', stored[0].name === '홍길동' && stored[0].term === 24 && stored[0].annualKm === 30000 && stored[0].monthly === 133 && stored[0].region === '경기' && stored[0].phone === '010-0000-0000' && stored[0].memo === '오후 6시 이후 배송 희망')
 
   // 내 신청 확인
   await page.click('[data-testid="apply-go-applications"]')
   await page.waitForURL('**/applications')
   await page.waitForSelector('[data-testid="applications-list"]')
   check('내 신청: 1건 표시', (await page.locator('[data-testid="applications-list"] > li').count()) === 1)
+  check('내 신청: 약정 주행거리·요금 표시', /연 3만km/.test(await page.textContent('[data-testid="applications-list"]')) && /133만 원/.test(await page.textContent('[data-testid="applications-list"]')))
   check('내 신청: 접수번호 일치', (await page.textContent('[data-testid="application-ticket"]')).trim() === ticket)
   check('내 신청: 상태 "접수 완료"', (await page.getAttribute('[data-testid="applications-list"] > li', 'data-status')) === '접수 완료')
   check('헤더: 내 신청 배지 1', (await page.textContent('[data-testid="applications-count"]')).trim() === '1')
@@ -775,10 +761,11 @@ try {
   check('운영정책: 문서 탭 → #/policy 렌더', (await page.textContent('[data-testid="legal-title"]')).trim() === '구독 운영정책')
   const policyText = await page.textContent('[data-testid="legal-article"]')
   check(
-    '운영정책: 필수 항목 포함(최소 3개월·보증금 1개월분·보험 직접 가입·주행거리 무제한·정비·사고·과태료)',
-    ['최소 이용기간', '3개월', '보증금', '1개월분', '직접 가입', '주행거리 무제한', '정비', '소모품', '사고', '과태료', '범칙금', '환급'].every((k) => policyText.includes(k)),
+    '운영정책: 필수 항목 포함(최소 3개월·보증금 1개월분·보험 직접 가입·약정 주행거리·정비·사고·과태료)',
+    ['최소 이용기간', '3개월', '보증금', '1개월분', '직접 가입', '약정 주행거리', '초과 요금', '정비', '소모품', '사고', '과태료', '범칙금', '환급'].every((k) => policyText.includes(k)),
   )
   check('운영정책: 중도 해지 위약금 30%·환급 5영업일 기준', policyText.includes('중도 해지') && policyText.includes('구독료의 30%') && policyText.includes('영업일 기준 5일 이내'))
+  check('운영정책: 무제한 문구 없음', !policyText.includes('무제한'))
   check('운영정책: 보험료 구독료 미포함(별도)', policyText.includes('월 구독료에 보험료는 포함되지 않습니다'))
   check('운영정책: 조항 섹션 12개', (await page.locator('[data-testid="legal-article"] section').count()) === 12, `${await page.locator('[data-testid="legal-article"] section').count()}개`)
   await page.screenshot({ path: path.join(SHOTS, 'legal-policy-desktop.png') })

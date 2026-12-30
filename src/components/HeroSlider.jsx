@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARS, HERO_COPY, HERO_IDS, HERO_VIDEOS } from '../data/cars.js'
+import { CARS, HERO_COPY, HERO_IDS, HERO_VIDEOS, videoPoster } from '../data/cars.js'
 import { man, cn } from '../lib/format.js'
+import { BASE_LABEL, PLAN_RANGE_LABEL } from '../data/mileage.js'
 import {
   IconArrowRight,
   IconChevronLeft,
@@ -21,7 +22,7 @@ const SLIDES = HERO_IDS.map((id) => ({
 })).filter((s) => s.car)
 
 const PERKS = [
-  { icon: IconGauge, label: '주행거리 무제한' },
+  { icon: IconGauge, label: `${PLAN_RANGE_LABEL} 선택` },
   { icon: IconRefresh, label: '3개월 후 자유 반납' },
   { icon: IconWallet, label: '보증금 1개월' },
   { icon: IconTruck, label: '수도권 무료 탁송' },
@@ -164,7 +165,7 @@ export default function HeroSlider() {
                   <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <span className="text-sm font-medium text-white/65">월</span>
                     <span className="text-[28px] font-extrabold tracking-tight sm:text-[32px]">{man(car.monthly)}</span>
-                    <span className="text-xs text-white/55 sm:text-sm">부가세 포함 · 보증금 {man(car.monthly)} (1개월분)</span>
+                    <span className="text-xs text-white/55 sm:text-sm">{BASE_LABEL} 기준 · 부가세 포함 · 보증금 {man(car.monthly)}</span>
                   </div>
 
                   <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] text-white/70 sm:text-[13px]">
@@ -208,7 +209,7 @@ export default function HeroSlider() {
                             videoRefs.current[i] = el
                           }}
                           src={video}
-                          poster={car.images[0]}
+                          poster={videoPoster(video)}
                           autoPlay={active}
                           muted
                           loop

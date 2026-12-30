@@ -36,6 +36,6 @@
 
 ## AI 제작 미디어 (주행 영상)
 
-- `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`를 첫 프레임으로 생성
+- `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`를 바탕으로 생성, 앞부분 전시장 장면(1초)은 잘라내고 도로 주행 장면만 사용
 - `public/videos/tesla-model-y-lr-2023.*`, `public/videos/tesla-model-y-rwd.*`: AI 생성 예시
 - 후처리(주니퍼 제외): 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간

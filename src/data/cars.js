@@ -7,6 +7,8 @@
 //
 // range: 국내 인증 1회 충전 주행거리(km, 상온). 출처와 기준은 README의 "국내 인증 주행거리" 참고.
 
+import { BASE_LABEL, EXCESS_PER_KM, PLAN_RANGE_LABEL } from './mileage.js'
+
 export const COMPANY = {
   brand: 'EV:ON',
   brandKo: '이브이온',
@@ -38,7 +40,7 @@ export const CARS = [
     color: '펄 화이트',
     engine: '후륜구동 싱글모터',
     range: 400,
-    tagline: '새로운 디자인의 전기 SUV. 주행거리 걱정 없이, 가장 많이 팔린 그 차.',
+    tagline: '새로운 디자인으로 돌아온 전기 SUV.',
     deliveryLeadDays: 3,
     minDriverAge: 26,
     images: [IMG('tesla-model-y-juniper-1'), IMG('tesla-model-y-juniper-2')],
@@ -99,7 +101,7 @@ export const CARS = [
 export const HERO_IDS = ['tesla-model-y-juniper', 'tesla-model-y-rwd', 'tesla-model-y-lr']
 
 // 전 차종 주행 영상 (4~5초 · 16:9 · H.264 — 주니퍼는 720p 원본, 나머지는 1080p 48fps)
-// - AI로 제작한 예시. 주니퍼는 실차 사진(Dllu)을 첫 프레임으로 사용
+// - AI로 제작한 예시. 주니퍼는 실차 사진(Dllu)을 바탕으로 만들고 도로 주행 장면만 사용
 // - 일반 웹(dist에 .mp4 존재): HEAD 요청이 200이면 <video>로 .mp4 고화질 재생
 // - 미니앱(.mp4 업로드 불가): 같은 경로의 .gif(600px · 128색 · 10fps)로 자동 대체
 export const CAR_VIDEOS = {
@@ -107,6 +109,9 @@ export const CAR_VIDEOS = {
   'tesla-model-y-lr': './videos/tesla-model-y-lr-2023.mp4',
   'tesla-model-y-rwd': './videos/tesla-model-y-rwd.mp4',
 }
+
+// 영상이 준비되기 전에 보이는 화면 — 각 영상의 첫 장면이라 재생이 시작돼도 화면이 튀지 않습니다.
+export const videoPoster = (src) => src.replace('./videos/', './images/').replace(/\.mp4$/, '-poster.webp')
 
 // 히어로 슬라이드 배경 주행 영상 (대표 전기차 3종 — CAR_VIDEOS에서 참조)
 export const HERO_VIDEOS = {
@@ -119,7 +124,7 @@ export const HERO_COPY = {
   'tesla-model-y-juniper': {
     kicker: '2025년형 · 새로 입고',
     headline: ['지금 바로 출고되는', 'Model Y 주니퍼'],
-    sub: '100% 전기차 구독. 주행거리 무제한·전용 매니저 탁송·보증금 1개월. 개인·개인사업자·법인 모두 같은 조건으로 이용할 수 있습니다.',
+    sub: '100% 전기차 구독. 연간 주행거리에 맞춘 요금·전용 매니저 탁송·보증금 1개월. 개인·개인사업자·법인 모두 같은 조건으로 이용할 수 있습니다.',
   },
   'tesla-model-y-rwd': {
     kicker: '2023년형 · 가장 낮은 월 구독료',
@@ -165,11 +170,11 @@ export const USE_CASES = [
     who: '지방 출장이 잦은 건축설계 회사',
     car: 'Tesla Model Y 주니퍼',
     term: '12개월',
-    mileage: '월 3,500km',
-    headline: '많이 달려도 추가 요금이 없습니다',
-    need: '전국 현장을 다녀 주행거리가 깁니다. km당 초과 요금이 붙는 상품은 매달 비용을 예상하기 어렵습니다.',
-    fit: '주행거리가 무제한이라 월 구독료가 일정합니다. 세금계산서도 매월 발행됩니다.',
-    tags: ['주행거리 무제한', '세금계산서'],
+    mileage: '연 3만km',
+    headline: '많이 타는 만큼 미리 맞춰 계약합니다',
+    need: '전국 현장을 다녀 주행거리가 깁니다. 매달 나가는 차량 비용을 미리 알고 싶습니다.',
+    fit: '연 3만km로 약정하면 그 거리 안에서는 월 구독료가 일정합니다. 세금계산서도 매월 발행됩니다.',
+    tags: ['연 3만km 약정', '세금계산서'],
   },
   {
     id: 'r2',
@@ -177,7 +182,7 @@ export const USE_CASES = [
     who: '첫 전기차를 고민하는 직장인',
     car: 'Tesla Model Y RWD',
     term: '3개월',
-    mileage: '월 1,800km',
+    mileage: '연 2만km',
     headline: '사기 전에 3개월 먼저 타볼 수 있습니다',
     need: '전기차가 생활에 맞을지, 충전이 불편하지 않을지 직접 겪어보고 결정하고 싶습니다.',
     fit: '3개월을 채우면 위약금 없이 반납하거나 다른 차로 바꿀 수 있습니다.',
@@ -189,7 +194,7 @@ export const USE_CASES = [
     who: '일감 변동이 큰 디자인 스튜디오',
     car: 'Tesla Model Y RWD',
     term: '6개월',
-    mileage: '월 2,200km',
+    mileage: '연 2만km',
     headline: '긴 약정 없이 필요한 만큼만 씁니다',
     need: '3~4년짜리 장기렌트 약정과 큰 초기 비용이 부담스럽습니다.',
     fit: '보증금은 1개월분입니다. 6개월을 골라도 3개월이 지나면 언제든 반납할 수 있습니다.',
@@ -201,10 +206,10 @@ export const USE_CASES = [
     who: '왕복 140km를 출퇴근하는 직장인',
     car: 'Tesla Model Y 롱레인지',
     term: '12개월',
-    mileage: '월 3,100km',
-    headline: '장거리 출퇴근에도 비용이 일정합니다',
+    mileage: '연 4만km',
+    headline: '장거리 출퇴근에 맞춰 약정 거리를 늘립니다',
     need: '출퇴근만으로 월 3,000km에 가깝습니다. 유류비와 소모품 비용이 계속 늘어납니다.',
-    fit: '초과 요금이 없고 자동차세·정기점검·소모품이 구독료에 들어 있습니다. 충전비와 보험료만 따로 냅니다.',
+    fit: '연 4만km로 약정하면 출퇴근 거리를 담을 수 있습니다. 자동차세·정기점검·소모품은 구독료에 들어 있고, 충전비와 보험료는 따로 냅니다.',
     tags: ['장거리 출퇴근', '정비 포함'],
   },
   {
@@ -213,7 +218,7 @@ export const USE_CASES = [
     who: '바쁜 시기에만 차가 필요한 전문직',
     car: 'Tesla Model Y 롱레인지',
     term: '3개월',
-    mileage: '월 1,200km',
+    mileage: '연 2만km',
     headline: '필요한 시기에 맞춰 차를 바꿉니다',
     need: '외부 미팅이 몰리는 시기에만 차가 필요하고, 한 차를 오래 유지할 이유가 없습니다.',
     fit: '3개월 이후에는 다른 전기차로 바꾸거나 반납할 수 있어 일정에 맞춰 쓸 수 있습니다.',
@@ -225,7 +230,7 @@ export const USE_CASES = [
     who: '아이 둘을 키우는 4인 가족',
     car: 'Tesla Model Y 주니퍼',
     term: '6개월',
-    mileage: '월 2,100km',
+    mileage: '연 2.5만km',
     headline: '가족 차가 필요한 기간만 이용합니다',
     need: '넉넉한 SUV가 필요하지만 바로 구매하기는 부담스럽습니다.',
     fit: '5인승 전기 SUV를 6개월만 이용하고, 끝나는 달에 맞춰 반납을 예약하면 됩니다.',
@@ -284,8 +289,8 @@ export const FAQS = [
     a: '네. 사이트에 표시된 월 구독료는 모두 부가세 포함 금액입니다. 사업자·법인은 매월 발행되는 세금계산서로 공급가액과 부가세를 확인하실 수 있습니다.',
   },
   {
-    q: '주행거리 제한이 정말 없나요?',
-    a: '네. EV:ON 구독은 모든 차량 월 주행거리 무제한입니다. 다른 구독 서비스는 보통 월 1,000~2,000km 한도를 두고 초과분에 km당 100~300원을 받지만, 저희는 초과 요금이 없습니다.',
+    q: '1년에 얼마나 탈 수 있나요?',
+    a: `기본은 ${BASE_LABEL}입니다. ${PLAN_RANGE_LABEL} 중에서 고를 수 있고, 고른 거리에 따라 월 구독료가 달라집니다. 차량 상세 페이지에서 거리별 요금을 바로 확인하세요.`,
   },
   {
     q: '전기차 충전은 어떻게 하나요?',
@@ -335,8 +340,8 @@ export const DETAIL_FAQS = [
     a: '차량 사진은 모두 같은 모델의 실차 사진이지만, 구독하실 바로 그 차량의 사진은 아닙니다. 첫 화면과 차량 카드의 주행 영상은 AI로 제작한 예시이며 색상 등이 다를 수 있습니다. 실제 차량의 연식 · 주행거리 · 색상 · 옵션은 상담 시 확정되며, 계약 전 해당 차량의 사진과 상태 점검표를 제공합니다.',
   },
   {
-    q: '주행거리를 많이 뛰면 추가 요금이 있나요?',
-    a: '없습니다. EV:ON의 모든 구독 차량은 월 주행거리 무제한이며, 초과 요금을 받지 않습니다. 상세 페이지의 주행거리 계산기에서 타사 구독과의 차이를 직접 비교해 보세요.',
+    q: '약정한 거리보다 많이 타면 어떻게 되나요?',
+    a: `넘긴 거리에 1km당 ${EXCESS_PER_KM}원(부가세 포함)이 추가되며 반납할 때 정산합니다. 1년보다 짧게 이용하면 약정 거리도 이용 기간에 맞춰 계산합니다. 많이 탈 예정이라면 처음부터 약정 거리를 늘려 두는 편이 유리합니다.`,
   },
   {
     q: '3개월 이후 반납하면 위약금이 있나요?',
@@ -356,5 +361,4 @@ export const COST_ROWS = [
   { item: '정비 공임', direct: '별도 부담', note: '정비소 공임표 기준', included: true },
   { item: '보험료', direct: '연 120~200만 원', note: '고객 직접 가입(별도) · 운전자 이력에 따라 상이', included: false },
   { item: '배송비', direct: '별도 부담', note: '지역별 상이', included: true },
-  { item: '주행거리 초과 요금', direct: '1km당 100~300원', note: '타사 구독 기준', included: true },
 ]
