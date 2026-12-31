@@ -1,80 +1,27 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogoMark, Wordmark, IconHeart, IconDoc, IconChat } from './Icons.jsx'
+import { IconDoc, IconHeart, LogoMark, Wordmark } from './Icons.jsx'
 import { useApplications, useWishlist } from '../lib/store.js'
 import { cn } from '../lib/format.js'
 
-function CountBadge({ n, testId }) {
-  if (!n) return null
-  return (
-    <span
-      data-testid={testId}
-      className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white tabular"
-    >
-      {n > 99 ? '99+' : n}
-    </span>
-  )
+function Count({ n, testId }) {
+  return n ? <span data-testid={testId} className="font-semibold text-brand tabular">{n > 99 ? '99+' : n}</span> : null
 }
 
+const MENU = [['/#catalog', '차량'], ['/#process', '이용 방법'], ['/#terms', '구독 조건'], ['/#faq', '자주 묻는 질문']]
+
 export default function Header({ onContact }) {
-  const wishlist = useWishlist()
-  const applications = useApplications()
-  const activeApplications = applications.filter((a) => a.status === '접수 완료').length
-
-  const navLinkClass = 'rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-mist hover:text-ink'
-  const iconLinkClass = ({ isActive }) =>
-    cn(
-      'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold transition sm:gap-1.5 sm:px-3',
-      isActive ? 'bg-brand-soft text-brand' : 'text-ink hover:bg-mist',
-    )
-
+  const wishes = useWishlist().length
+  const active = useApplications().filter((a) => a.status === '접수 완료').length
+  const item = ({ isActive }) => cn('inline-flex h-11 items-center gap-1.5 whitespace-nowrap px-2 text-[15px] font-medium hover:text-brand', isActive && 'text-brand')
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="EV:ON 홈으로">
-          <LogoMark className="h-8 w-8" />
-          <span className="flex flex-col leading-none">
-            <Wordmark className="text-[19px] font-extrabold tracking-tight sm:text-[21px]" />
-            <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide text-ink-mute sm:block">
-              프리미엄 전기차 구독
-            </span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="주요 메뉴">
-          <Link to="/#catalog" className={navLinkClass}>
-            차량 보기
-          </Link>
-          <Link to="/#process" className={navLinkClass}>
-            이용 안내
-          </Link>
-          <Link to="/#reviews" className={navLinkClass}>
-            이용 예시
-          </Link>
-          <Link to="/#faq" className={navLinkClass}>
-            자주 묻는 질문
-          </Link>
-        </nav>
-
-        <div className="flex items-center gap-0.5 sm:gap-1.5">
-          <NavLink to="/wishlist" className={iconLinkClass} data-testid="nav-wishlist" aria-label="찜한 차량">
-            <IconHeart className="h-[18px] w-[18px]" />
-            <span>찜</span>
-            <CountBadge n={wishlist.length} testId="wishlist-count" />
-          </NavLink>
-          <NavLink to="/applications" className={iconLinkClass} data-testid="nav-applications" aria-label="내 신청">
-            <IconDoc className="h-[18px] w-[18px]" />
-            <span>내 신청</span>
-            <CountBadge n={activeApplications} testId="applications-count" />
-          </NavLink>
-          <button
-            type="button"
-            onClick={onContact}
-            data-testid="nav-contact"
-            className="ml-0.5 inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-ink px-3 py-2 text-sm font-semibold text-white transition hover:bg-ink-2 sm:ml-1 sm:gap-1.5 sm:px-3.5"
-          >
-            <IconChat className="h-[18px] w-[18px]" />
-            <span>문의</span>
-          </button>
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-6 px-4 sm:px-6">
+        <Link to="/" className="flex h-11 shrink-0 items-center gap-2" aria-label="EV:ON 홈"><LogoMark className="size-7" /><Wordmark className="text-xl font-bold" /></Link>
+        <nav aria-label="주요 메뉴" className="hidden items-center gap-5 md:flex">{MENU.map(([to, l]) => <Link key={to} to={to} className="text-[15px] text-ink-soft hover:text-ink">{l}</Link>)}</nav>
+        <div className="ml-auto flex items-center sm:gap-2">
+          <NavLink to="/wishlist" className={item} data-testid="nav-wishlist"><IconHeart className="hidden size-[18px] sm:block" />찜<Count n={wishes} testId="wishlist-count" /></NavLink>
+          <NavLink to="/applications" className={item} data-testid="nav-applications"><IconDoc className="hidden size-[18px] sm:block" />내 신청<Count n={active} testId="applications-count" /></NavLink>
+          <button type="button" onClick={() => onContact()} data-testid="nav-contact" className="ml-1 h-9 rounded-lg bg-ink px-3.5 text-[15px] font-semibold text-white hover:bg-ink-2">문의</button>
         </div>
       </div>
     </header>

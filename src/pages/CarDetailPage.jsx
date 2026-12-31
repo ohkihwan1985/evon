@@ -1,334 +1,93 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CARS, DETAIL_FAQS, FAQS, BRAND_KO } from '../data/cars.js'
-import { cn, man, km, dateKo, dateKoFull, toISODate, earliestDelivery } from '../lib/format.js'
+import { CARS, DETAIL_FAQS } from '../data/cars.js'
+import { cn, dateKo, earliestDelivery, km, man } from '../lib/format.js'
 import { toggleWishlist, useIsWished } from '../lib/store.js'
+import { BASE_ANNUAL_KM, monthlyFor } from '../data/mileage.js'
 import Gallery from '../components/Gallery.jsx'
 import BottomBar from '../components/BottomBar.jsx'
 import ApplyModal from '../components/ApplyModal.jsx'
 import MileagePlans from '../components/MileagePlans.jsx'
-import { BASE_ANNUAL_KM, EXCESS_PER_KM, PLAN_RANGE_LABEL, annualKmLabel, monthlyFor } from '../data/mileage.js'
-import CostCompareTable from '../components/CostCompareTable.jsx'
-import ProcessSteps from '../components/ProcessSteps.jsx'
+import Options from '../components/Options.jsx'
+import Terms from '../components/Terms.jsx'
 import FaqAccordion from '../components/FaqAccordion.jsx'
-import Reviews from '../components/Reviews.jsx'
+import CarCard from '../components/CarCard.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
-import {
-  IconArrowRight,
-  IconCalendar,
-  IconTruck,
-  IconGauge,
-  IconShield,
-  IconWallet,
-  IconPin,
-  IconHeart,
-  IconInfo,
-} from '../components/Icons.jsx'
+import { IconChevronLeft, IconHeart } from '../components/Icons.jsx'
 
-const ICONS = {
-  calendar: IconCalendar,
-  truck: IconTruck,
-  gauge: IconGauge,
-  shield: IconShield,
-  wallet: IconWallet,
-  pin: IconPin,
-}
+/** 차종이 같고 요금이 비슷한 차부터 */
+const similar = (car) => CARS.filter((c) => c.id !== car.id)
+  .sort((a, b) => (b.category === car.category) - (a.category === car.category) || Math.abs(a.monthly - car.monthly) - Math.abs(b.monthly - car.monthly))
+  .slice(0, 3)
 
-// 사진 출처 문구. 출처(imageCredit)가 있으면 기존 문장을 그대로 쓰고, 없으면 메모(imageNote)만 씁니다.
-function photoNoteOf(car) {
-  if (car.imageCredit) return `같은 모델의 실차 사진입니다. ${car.imageNote ? `${car.imageNote} ` : ''}${car.imageCredit}.`
-  return car.imageNote ?? ''
-}
-
-export default function CarDetailPage() {
+export default function CarDetailPage({ onContact }) {
   const { id } = useParams()
   const car = CARS.find((c) => c.id === id)
-  const [applyOpen, setApplyOpen] = useState(false)
+  return car ? <Detail key={car.id} car={car} onContact={onContact} /> : <NotFoundPage />
+}
+
+function Detail({ car, onContact }) {
+  const [open, setOpen] = useState(false)
   const [annualKm, setAnnualKm] = useState(BASE_ANNUAL_KM)
-  const wished = useIsWished(id)
-
-  if (!car) return <NotFoundPage />
-
-  const earliest = earliestDelivery(car.deliveryLeadDays)
-  const earliestIso = toISODate(earliest)
+  const wished = useIsWished(car.id)
   const monthly = monthlyFor(car, annualKm)
+  const name = `${car.brandKo} ${car.model}`
+  const cta = car.ready ? '구독 신청' : '입고 문의'
+  const act = () => (car.ready ? setOpen(true) : onContact(`${name}(${car.year}년) 이용 가능한 시기가 궁금합니다.`))
+  const h2 = 'text-xl font-bold sm:text-2xl'
 
-  const conditionRows = [
-    { key: 'term', label: '이용 기간', value: '3 / 6 / 12 / 24 / 36개월 중 선택', note: '3개월 이후 위약금 없는 자유 반납', icon: 'calendar' },
-    {
-      key: 'deliveryDate',
-      label: '배송 가능일',
-      value: `${dateKoFull(earliestIso)}부터`,
-      note: `결제 완료 후 영업일 ${car.deliveryLeadDays}일 이내 · 원하는 날짜 선택 가능`,
-      icon: 'truck',
-    },
-    { key: 'deliveryArea', label: '배송 지역 · 배송비', value: '수도권(서울 · 경기 · 인천) 무료 배송', note: '지방은 상담 후 협의', icon: 'pin' },
-    { key: 'mileage', label: '약정 주행거리', value: `${annualKmLabel(annualKm)} (${PLAN_RANGE_LABEL} 중 선택)`, note: `약정 거리에 따라 월 구독료가 달라집니다 · 초과 시 1km당 ${EXCESS_PER_KM}원`, icon: 'gauge' },
-    {
-      key: 'deposit',
-      label: '보증금',
-      value: `월 구독료 1개월분 — ${man(monthly)}`,
-      note: '반납 후 차량 상태 확인 뒤 정산 · 환급',
-      icon: 'wallet',
-    },
-    {
-      key: 'insurance',
-      label: '보험 조건',
-      value: '고객 직접 가입 (구독료 별도)',
-      note: `자차 · 대인 · 대물 · 자손 종합보험 · 운전자 만 ${car.minDriverAge}세 이상 · 자기부담금 30만 원`,
-      icon: 'shield',
-    },
-  ]
-
-  const specs = [
-    ['브랜드', `${car.brandKo} (${car.brand})`],
-    ['모델', car.model],
-    ['연식', `${car.year}년형`],
+  const facts = [
+    ['연식', `${car.year}년`],
     ['주행거리', km(car.km)],
-    ['에너지', car.fuel === 'EV' ? '전기 (EV)' : car.fuel],
-    ['파워트레인 · 트림', car.engine],
-    ['1회 충전 (국내 인증)', `${car.range}km${car.rangeNote ? ` · ${car.rangeNote}` : ''}`],
-    ['승차 인원', `${car.seats}인승`],
+    ['1회 충전 거리', car.range ? `${car.range}km` : null, `국내 인증${car.rangeNote ? `, ${car.rangeNote}` : ''}`],
+    ['구동 방식', car.engine],
+    ['차종', `${car.category}, ${car.seats}인승`],
     ['색상', car.color],
-  ]
-
-  const detailFaqs = [...DETAIL_FAQS, ...FAQS.slice(0, 4)]
+  ].filter(([, v]) => v)
 
   return (
-    <article className="bg-white pb-28 lg:pb-32" data-testid="car-detail" data-car-id={car.id}>
-      <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-8">
-        {/* 브레드크럼 */}
-        <nav aria-label="현재 위치" className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-mute">
-          <Link to="/" className="hover:text-ink">
-            홈
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/#catalog" className="hover:text-ink">
-            차량 보기
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-semibold text-ink">{car.shortName}</span>
-        </nav>
+    <article data-testid="car-detail" data-car-id={car.id} className="mx-auto max-w-[1240px] px-4 pb-32 pt-3 sm:px-6 lg:pb-20">
+      <Link to="/#catalog" className="inline-flex h-11 items-center gap-1 text-[15px] text-ink-soft hover:text-ink"><IconChevronLeft className="size-4" />차량 목록</Link>
+      <div className="mt-1 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
+        <div className="min-w-0"><Gallery images={car.images} captions={car.captions} alt={name} /></div>
 
-        {/* 갤러리 + 요약 */}
-        <div className="mt-4 grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="min-w-0 lg:col-span-7">
-            <Gallery key={car.id} images={car.images} captions={car.captions} alt={`${car.brandKo} ${car.model}`} />
-            {photoNoteOf(car) ? (
-              <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-ink-mute">
-                <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {photoNoteOf(car)}
-              </p>
-            ) : null}
+        <aside className="mt-6 lg:row-span-2 lg:mt-0">
+          <div className="lg:sticky lg:top-20">
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-2xl font-bold leading-tight sm:text-[28px]">{name}</h1>
+              <button type="button" onClick={() => toggleWishlist(car.id)} aria-pressed={wished} data-testid="detail-wish" className={cn('inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium', wished && 'text-rose-600')}><IconHeart filled={wished} className="size-[18px]" />{wished ? '찜함' : '찜'}</button>
+            </div>
+            <p className="mt-1.5 text-[15px] text-ink-soft tabular">{car.year}년 · {km(car.km)} · {car.color}</p>
+            {car.sample ? <p className="mt-3 rounded-lg bg-mist-2 px-3 py-2.5 text-sm leading-relaxed" data-testid="sample-note">화면 확인용 예시 차량입니다. 아직 구독할 수 없으며 요금도 확정된 금액이 아닙니다.</p> : null}
+            <p className="mt-5 text-[28px] font-bold leading-none tabular" data-testid="detail-price">월 {man(monthly)}</p>
+            <p className="mt-2 text-sm text-ink-soft">부가세 포함, 보증금 {man(monthly)}</p>
+            <div className="mt-6"><MileagePlans car={car} annualKm={annualKm} onChange={setAnnualKm} /></div>
+            {car.ready ? <p className="mt-5 flex justify-between border-t border-line pt-4 text-[15px]"><span className="text-ink-soft">받을 수 있는 날</span><strong className="font-semibold" data-testid="detail-delivery">{dateKo(earliestDelivery(car.deliveryLeadDays))}부터</strong></p> : null}
+            <button type="button" onClick={act} data-testid="apply-cta" className="mt-5 hidden h-[52px] w-full rounded-lg bg-brand text-base font-semibold text-white transition-colors hover:bg-brand-dark lg:block">{cta}</button>
+            <p className="mt-3 hidden text-center text-[13px] text-ink-soft lg:block">영업일 하루 안에 연락드립니다</p>
           </div>
+        </aside>
 
-          <div className="lg:col-span-5">
-            <div className="flex flex-wrap items-center gap-2">
-              {car.isNew ? (
-                <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white shadow-sm shadow-brand/30 ring-1 ring-brand-bright/40">새로 입고</span>
-              ) : null}
-              <span className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-soft">
-                {car.category}
-              </span>
-              <span className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-soft">
-                {car.fuel === 'EV' ? '전기차 (EV)' : car.fuel}
-              </span>
-            </div>
-
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-brand">
-              {car.brand} · {BRAND_KO[car.brand]}
-            </p>
-            <h1 className="mt-1 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              {car.brandKo} {car.model}
-            </h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{car.tagline}</p>
-
-            <div className="mt-6 rounded-3xl bg-obsidian p-5 text-white ring-1 ring-titanium/60">
-              <div className="flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-white/55">월 구독료 (부가세 포함)</p>
-                  <p className="mt-1 text-[34px] font-extrabold leading-none tracking-tight" data-testid="detail-price">
-                    월 {man(monthly)}
-                  </p>
-                </div>
-                <p className="text-right text-xs leading-relaxed text-white/55">
-                  보증금 {man(monthly)}
-                  <br />
-                  (1개월분 · 반납 후 정산)
-                </p>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-titanium/50 pt-3.5 text-[11px] font-semibold text-white/70">
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70">사업자·법인 세금계산서 발행</span>
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70">전용 매니저 탁송</span>
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 ring-1 ring-titanium/70" data-testid="detail-mileage">{annualKmLabel(annualKm)} 약정</span>
-              </div>
-            </div>
-
-            <ul className="mt-5 grid gap-2.5 text-sm">
-              <li className="flex items-center gap-2.5">
-                <IconCalendar className="h-4 w-4 text-brand" />
-                <span className="text-ink-soft">이용 기간</span>
-                <strong className="ml-auto font-bold">3~36개월</strong>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <IconTruck className="h-4 w-4 text-brand" />
-                <span className="text-ink-soft">배송 시작일</span>
-                <strong className="ml-auto font-bold" data-testid="detail-delivery">
-                  {dateKo(earliest)}부터
-                </strong>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <IconGauge className="h-4 w-4 text-brand" />
-                <span className="text-ink-soft">약정 주행거리</span>
-                <strong className="ml-auto font-bold">{annualKmLabel(annualKm)}</strong>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <IconShield className="h-4 w-4 text-brand" />
-                <span className="text-ink-soft">보험</span>
-                <strong className="ml-auto font-bold">고객 직접 가입</strong>
-              </li>
-            </ul>
-
-            <div className="mt-6 flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => setApplyOpen(true)}
-                data-testid="apply-cta"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-4 text-[15px] font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark active:scale-[0.99]"
-              >
-                이 차로 신청하기
-                <IconArrowRight className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleWishlist(car.id)}
-                aria-pressed={wished}
-                data-testid="detail-wish"
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-2xl border px-4 py-4 text-sm font-bold transition',
-                  wished
-                    ? 'border-rose-200 bg-rose-50 text-rose-500'
-                    : 'border-line bg-white text-ink-soft hover:border-ink/30 hover:text-ink',
-                )}
-              >
-                <IconHeart filled={wished} className="h-5 w-5" />
-                {wished ? '찜함' : '찜하기'}
-              </button>
-            </div>
-            <p className="mt-2.5 text-center text-xs text-ink-mute">
-              신청 후 영업일 1일 이내 전용 매니저가 연락드립니다. 사업자·법인 세금계산서 발행과 결제 조건도 함께 안내해 드립니다.
-            </p>
-          </div>
-        </div>
-
-        {/* 핵심 조건표 + 차량 제원 */}
-        <section className="mt-14 scroll-mt-24" aria-labelledby="condition-title">
-          <p className="text-xs font-bold text-brand">한눈에 보는 조건</p>
-          <h2 id="condition-title" className="mt-2 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
-            핵심 조건
-          </h2>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card lg:col-span-7" data-testid="condition-table">
-              <div className="hidden grid-cols-[190px_1fr] gap-6 bg-ink px-6 py-3.5 text-sm font-bold text-white sm:grid">
-                <span>항목</span>
-                <span>조건</span>
-              </div>
-              <dl>
-                {conditionRows.map((row) => {
-                  const Icon = ICONS[row.icon]
-                  return (
-                    <div
-                      key={row.key}
-                      data-testid={`condition-${row.key}`}
-                      className="grid grid-cols-1 gap-1 border-t border-line px-5 py-4 first:border-t-0 sm:grid-cols-[190px_1fr] sm:gap-6 sm:px-6 sm:py-5"
-                    >
-                      <dt className="flex items-center gap-2 text-sm font-bold text-ink-soft">
-                        <Icon className="h-4 w-4 text-brand" />
-                        {row.label}
-                      </dt>
-                      <dd>
-                        <p className="text-[15px] font-bold leading-snug">{row.value}</p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-ink-mute">{row.note}</p>
-                      </dd>
-                    </div>
-                  )
-                })}
-              </dl>
-            </div>
-
-            <div className="rounded-3xl border border-line bg-mist/60 p-5 sm:p-6 lg:col-span-5" data-testid="spec-card">
-              <h3 className="text-lg font-bold tracking-tight">차량 정보</h3>
-              <dl className="mt-4 divide-y divide-line text-sm">
-                {specs.map(([label, value]) => (
-                  <div key={label} className="flex items-start justify-between gap-4 py-2.5">
-                    <dt className="shrink-0 text-ink-mute">{label}</dt>
-                    <dd className="text-right font-semibold">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-                1회 충전 주행거리는 측정 기준·계절·운전 습관에 따라 달라집니다. 실차의 옵션 · 상태는 상담 시 확정되며, 계약 전 실차 사진과 상태 점검표를 제공합니다.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 약정 주행거리별 요금 */}
-        <div className="mt-14">
-          <MileagePlans car={car} annualKm={annualKm} onChange={setAnnualKm} />
-        </div>
-
-        {/* 비용 비교표 */}
-        <div className="mt-14">
-          <CostCompareTable />
+        <div className="mt-10 min-w-0 space-y-14">
+          <section aria-labelledby="facts-title" data-testid="spec-card">
+            <h2 id="facts-title" className={h2}>차량 정보</h2>
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink pt-5 sm:grid-cols-3">
+              {facts.map(([k, v, note]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 text-base font-semibold tabular">{v}</dd>{note ? <dd className="text-[13px] text-ink-soft">{note}</dd> : null}</div>)}
+            </dl>
+          </section>
+          <Options car={car} />
+          <section aria-labelledby="terms-title"><h2 id="terms-title" className={h2}>구독 조건</h2><div className="mt-5"><Terms testId="condition-table" /></div></section>
+          <section aria-labelledby="detail-faq-title" data-testid="detail-faq"><h2 id="detail-faq-title" className={h2}>자주 묻는 질문</h2><div className="mt-5"><FaqAccordion items={DETAIL_FAQS} idPrefix="detail-faq" /></div></section>
         </div>
       </div>
 
-      {/* 신청부터 받기까지 */}
-      <div className="mt-4">
-        <ProcessSteps withLifestyle={false} />
-      </div>
-
-      {/* FAQ */}
-      <section className="scroll-mt-20 bg-mist py-14 sm:py-20" aria-labelledby="detail-faq-title" data-testid="detail-faq">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <p className="text-xs font-bold text-brand">FAQ</p>
-            <h2 id="detail-faq-title" className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              이 차가 궁금하다면
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-[15px]">
-              배송 · 보험 · 주행거리 · 반납에 대해 고객님이 가장 많이 묻는 질문을 모았습니다.
-            </p>
-          </div>
-          <div className="lg:col-span-8">
-            <FaqAccordion items={detailFaqs} idPrefix="detail-faq" />
-          </div>
-        </div>
+      <section className="mt-16" aria-labelledby="similar-title" data-testid="similar">
+        <h2 id="similar-title" className={h2}>비슷한 차</h2>
+        <div className="mt-5 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{similar(car).map((c) => <CarCard key={c.id} car={c} />)}</div>
       </section>
 
-      {/* 이용 예시 */}
-      <Reviews
-        limit={3}
-        heading="이렇게 이용할 수 있어요"
-      />
-
-      <ApplyModal
-        car={car}
-        open={applyOpen}
-        onClose={() => setApplyOpen(false)}
-        annualKm={annualKm}
-        onAnnualKmChange={setAnnualKm}
-      />
-      <BottomBar
-        monthly={monthly}
-        annualKm={annualKm}
-        earliest={earliest}
-        wished={wished}
-        onApply={() => setApplyOpen(true)}
-        onWish={() => toggleWishlist(car.id)}
-      />
+      {car.ready ? <ApplyModal car={car} open={open} onClose={() => setOpen(false)} annualKm={annualKm} onAnnualKmChange={setAnnualKm} /> : null}
+      <BottomBar monthly={monthly} annualKm={annualKm} label={cta} onApply={act} />
     </article>
   )
 }

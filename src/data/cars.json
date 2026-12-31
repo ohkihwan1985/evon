@@ -44,7 +44,39 @@
       "옆 창과 사이드미러"
     ],
     "imageCredit": "실차 사진: LuvsMG481, CC BY-SA 4.0, Wikimedia Commons",
-    "imageNote": "사진은 모두 같은 차 한 대(펄 화이트 RWD)를 찍은 것입니다."
+    "ready": true,
+    "sample": false,
+    "promo": true,
+    "promoText": "새로 들어온 차",
+    "options": {
+      "base": [
+        "glass_roof",
+        "heated_front",
+        "heated_rear",
+        "heated_wheel",
+        "power_driver",
+        "power_passenger",
+        "wireless_charger",
+        "air_filter",
+        "heat_pump",
+        "ecm_mirror",
+        "airbag_plus",
+        "aeb",
+        "blind_spot",
+        "lka",
+        "acc",
+        "rear_camera",
+        "led_head",
+        "wheel_19",
+        "navi",
+        "vent_front",
+        "ambient",
+        "rear_display",
+        "rear_power",
+        "acoustic_glass"
+      ],
+      "extra": []
+    }
   },
   {
     "id": "tesla-model-y-lr",
@@ -91,8 +123,35 @@
       "사이드미러와 옆 창",
       "옆 창과 도어"
     ],
-    "imageCredit": "실차 사진: Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
-    "imageNote": "사진은 모두 같은 차 한 대(블랙 듀얼모터, 19인치 휠)를 찍은 것으로, 연식은 다를 수 있습니다."
+    "imageCredit": "",
+    "ready": true,
+    "sample": false,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "glass_roof",
+        "heated_front",
+        "heated_rear",
+        "heated_wheel",
+        "power_driver",
+        "power_passenger",
+        "wireless_charger",
+        "air_filter",
+        "heat_pump",
+        "ecm_mirror",
+        "airbag_plus",
+        "aeb",
+        "blind_spot",
+        "lka",
+        "acc",
+        "rear_camera",
+        "led_head",
+        "wheel_19",
+        "navi"
+      ],
+      "extra": []
+    }
   },
   {
     "id": "tesla-model-y-rwd",
@@ -139,6 +198,377 @@
       "옆 창과 도어"
     ],
     "imageCredit": "실차 사진: Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
-    "imageNote": "사진은 모두 같은 차 한 대(그레이, 20인치 휠)를 찍은 것으로, 연식은 다를 수 있습니다."
+    "ready": true,
+    "sample": false,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "glass_roof",
+        "heated_front",
+        "heated_rear",
+        "heated_wheel",
+        "power_driver",
+        "power_passenger",
+        "wireless_charger",
+        "air_filter",
+        "heat_pump",
+        "ecm_mirror",
+        "airbag_plus",
+        "aeb",
+        "blind_spot",
+        "lka",
+        "acc",
+        "rear_camera",
+        "led_head",
+        "wheel_19",
+        "navi"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "hyundai-ioniq-5",
+    "brand": "Hyundai",
+    "brandKo": "현대",
+    "model": "아이오닉 5 롱레인지",
+    "shortName": "아이오닉 5",
+    "category": "SUV",
+    "fuel": "EV",
+    "year": 2022,
+    "km": 31000,
+    "monthly": 89,
+    "isNew": false,
+    "recommended": 4,
+    "seats": 5,
+    "color": "블루",
+    "engine": "롱레인지",
+    "range": 0,
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/hyundai-ioniq-5-1.webp",
+      "./images/hyundai-ioniq-5-2.webp",
+      "./images/hyundai-ioniq-5-3.webp",
+      "./images/hyundai-ioniq-5-4.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습",
+      "옆모습",
+      "앞 측면"
+    ],
+    "imageCredit": "Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "navi",
+        "ota",
+        "rear_wiper",
+        "lka",
+        "acoustic_glass"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "hyundai-ioniq-6",
+    "brand": "Hyundai",
+    "brandKo": "현대",
+    "model": "아이오닉 6 롱레인지",
+    "shortName": "아이오닉 6",
+    "category": "세단",
+    "fuel": "EV",
+    "year": 2023,
+    "km": 24000,
+    "monthly": 85,
+    "isNew": false,
+    "recommended": 5,
+    "seats": 5,
+    "color": "화이트",
+    "engine": "후륜구동",
+    "range": 524,
+    "rangeNote": "18인치 휠 기준",
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/hyundai-ioniq-6-1.webp",
+      "./images/hyundai-ioniq-6-2.webp",
+      "./images/hyundai-ioniq-6-3.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습",
+      "앞 측면"
+    ],
+    "imageCredit": "Benespit, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "aeb",
+        "acc",
+        "lka",
+        "v2l",
+        "heat_pump",
+        "ota",
+        "navi",
+        "rain_sensor",
+        "ecm_mirror"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "kia-ev6",
+    "brand": "Kia",
+    "brandKo": "기아",
+    "model": "EV6 롱레인지",
+    "shortName": "EV6",
+    "category": "SUV",
+    "fuel": "EV",
+    "year": 2022,
+    "km": 33000,
+    "monthly": 89,
+    "isNew": false,
+    "recommended": 6,
+    "seats": 5,
+    "color": "화이트",
+    "engine": "후륜구동",
+    "range": 475,
+    "rangeNote": "19인치 휠 기준",
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/kia-ev6-1.webp",
+      "./images/kia-ev6-2.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습"
+    ],
+    "imageCredit": "Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "navi",
+        "ota",
+        "lka"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "kia-ev9",
+    "brand": "Kia",
+    "brandKo": "기아",
+    "model": "EV9 GT-라인",
+    "shortName": "EV9",
+    "category": "SUV",
+    "fuel": "EV",
+    "year": 2024,
+    "km": 15000,
+    "monthly": 139,
+    "isNew": false,
+    "recommended": 7,
+    "seats": 7,
+    "color": "블랙",
+    "engine": "사륜구동",
+    "range": 0,
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/kia-ev9-1.webp",
+      "./images/kia-ev9-2.webp",
+      "./images/kia-ev9-3.webp",
+      "./images/kia-ev9-4.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습",
+      "옆모습",
+      "정면"
+    ],
+    "imageCredit": "Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "acc",
+        "lka",
+        "hands_on",
+        "acoustic_glass",
+        "airbag_plus",
+        "navi"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "bmw-i4",
+    "brand": "BMW",
+    "brandKo": "BMW",
+    "model": "i4 eDrive40",
+    "shortName": "i4 eDrive40",
+    "category": "세단",
+    "fuel": "EV",
+    "year": 2022,
+    "km": 27000,
+    "monthly": 139,
+    "isNew": false,
+    "recommended": 8,
+    "seats": 5,
+    "color": "블루",
+    "engine": "후륜구동",
+    "range": 429,
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/bmw-i4-1.webp",
+      "./images/bmw-i4-3.webp",
+      "./images/bmw-i4-4.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "정면",
+      "뒷부분"
+    ],
+    "imageCredit": "Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "led_head",
+        "acc",
+        "lka",
+        "aeb",
+        "park_assist",
+        "wheel_19",
+        "zone3_ac",
+        "sport_seat"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "mercedes-eqe",
+    "brand": "Mercedes-Benz",
+    "brandKo": "메르세데스-벤츠",
+    "model": "EQE 350+",
+    "shortName": "EQE 350+",
+    "category": "세단",
+    "fuel": "EV",
+    "year": 2023,
+    "km": 18000,
+    "monthly": 159,
+    "isNew": false,
+    "recommended": 9,
+    "seats": 5,
+    "color": "화이트",
+    "engine": "후륜구동",
+    "range": 471,
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/mercedes-eqe-1.webp",
+      "./images/mercedes-eqe-2.webp",
+      "./images/mercedes-eqe-3.webp",
+      "./images/mercedes-eqe-4.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습",
+      "옆모습",
+      "앞 측면"
+    ],
+    "imageCredit": "Damian B Oh, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "wheel_20up",
+        "matrix_led",
+        "led_head",
+        "navi",
+        "premium_audio",
+        "air_filter",
+        "ota",
+        "acc",
+        "lka",
+        "lane_change",
+        "hud",
+        "park_assist"
+      ],
+      "extra": []
+    }
+  },
+  {
+    "id": "polestar-4",
+    "brand": "Polestar",
+    "brandKo": "폴스타",
+    "model": "4 롱레인지",
+    "shortName": "폴스타 4",
+    "category": "SUV",
+    "fuel": "EV",
+    "year": 2025,
+    "km": 8000,
+    "monthly": 129,
+    "isNew": false,
+    "recommended": 10,
+    "seats": 5,
+    "color": "화이트",
+    "engine": "후륜구동 싱글모터",
+    "range": 511,
+    "tagline": "",
+    "deliveryLeadDays": 5,
+    "minDriverAge": 26,
+    "images": [
+      "./images/polestar-4-1.webp",
+      "./images/polestar-4-2.webp",
+      "./images/polestar-4-3.webp"
+    ],
+    "captions": [
+      "앞모습",
+      "뒷모습",
+      "옆모습"
+    ],
+    "imageCredit": "JustAnotherCarDesigner, CC BY-SA 4.0, Wikimedia Commons",
+    "ready": false,
+    "sample": true,
+    "promo": false,
+    "promoText": "",
+    "options": {
+      "base": [
+        "acc",
+        "lka",
+        "lane_change",
+        "glass_roof",
+        "ambient",
+        "digital_rvm",
+        "heat_pump",
+        "airbag_plus"
+      ],
+      "extra": []
+    }
   }
 ]

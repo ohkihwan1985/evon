@@ -1,15 +1,14 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Mobility + Professional palette — deep obsidian / space navy · titanium slate · single cobalt accent */
+  /* 짙은 남색 계열 하나에 코발트 하나만 강조색으로 씁니다. */
   --color-ink: #0f172a;
   --color-ink-2: #1e293b;
   --color-obsidian: #0b0f17;
-  --color-graphite: #1f2937;
-  --color-titanium: #334155;
   --color-ink-soft: #475569;
   --color-ink-mute: #64748b;
   --color-mist: #f8fafc;
@@ -19,9 +18,7 @@
   --color-brand-dark: #1e40af;
   --color-brand-bright: #60a5fa;
   --color-brand-soft: #eff6ff;
-  --color-amber: #f59e0b;
 
-  --shadow-card: 0 1px 2px rgba(11, 15, 23, 0.04), 0 12px 32px -12px rgba(11, 15, 23, 0.16);
   --shadow-float: 0 8px 40px rgba(11, 15, 23, 0.22);
 
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -49,7 +46,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 76px;
     -webkit-text-size-adjust: 100%;
   }
@@ -58,6 +54,16 @@
     @apply bg-white font-sans text-ink antialiased;
     word-break: keep-all;
     letter-spacing: -0.01em;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    cursor: pointer;
   }
 
   button,
@@ -77,43 +83,6 @@
     background: var(--color-brand);
     color: #ffffff;
   }
-}
-
-/* Hero slide — 활성 슬라이드에만 느린 돌리(스케일·미세 이동) 효과. 크로스페이드와 겹쳐 입체감을 냅니다. */
-@keyframes hero-dolly {
-  from {
-    transform: scale(1.1) translate3d(1.4%, 0, 0);
-  }
-  to {
-    transform: scale(1.015) translate3d(0, 0, 0);
-  }
-}
-
-.hero-dolly {
-  animation: hero-dolly 7.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.hero-media-idle {
-  transform: scale(1.1) translate3d(1.4%, 0, 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-dolly,
-  .hero-media-idle {
-    animation: none;
-    transform: none;
-  }
-}
-
-/* 이용 예시 섹션의 딥 옵시디언 위 그리드 */
-.case-grid {
-  background-image:
-    linear-gradient(to right, rgba(51, 65, 85, 0.38) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(51, 65, 85, 0.38) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 95% 75% at 75% 0%, #000 10%, transparent 72%);
-  mask-image: radial-gradient(ellipse 95% 75% at 75% 0%, #000 10%, transparent 72%);
 }
 
 @utility no-scrollbar {

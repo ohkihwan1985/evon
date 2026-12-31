@@ -1,105 +1,21 @@
 import { Link } from 'react-router-dom'
 import { COMPANY } from '../data/cars.js'
 import { CompanyPhone, companyEmail } from './ContactInfo.jsx'
-import { LogoMark, Wordmark, IconPhone, IconChat } from './Icons.jsx'
+import { Wordmark } from './Icons.jsx'
+
+const DOCS = [['/terms', '이용약관'], ['/privacy', '개인정보처리방침'], ['/policy', '구독 운영정책'], ['/credits', '사진과 영상 출처']]
 
 export default function Footer() {
   return (
-    <footer className="bg-obsidian text-white">
-      <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-2">
-              <LogoMark className="h-9 w-9" />
-              <span className="flex flex-col leading-none">
-                <Wordmark dark className="text-xl font-extrabold tracking-tight" />
-                <span className="mt-1 text-[11px] font-medium tracking-wide text-white/50">이브이온</span>
-              </span>
-            </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
-              개인·개인사업자·법인을 위한 100% 전기차 구독. 연간 주행거리에 맞춘 요금, 전용 매니저 탁송, 3개월 이후 자유
-              반납·교체, 사업자·법인 세금계산서 발행까지. 모든 요금은 부가세 포함입니다. 자동차세·정비까지 한 계약으로 해결하고, 보험은 직접 가입하시면 됩니다.
-            </p>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-3 py-1.5 text-xs text-white/70 ring-1 ring-titanium/60">
-              {COMPANY.brandNote}
-            </p>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="text-sm font-bold text-white/90">바로가기</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-white/65">
-              <li>
-                <Link to="/#catalog" className="hover:text-brand-bright">
-                  차량 보기
-                </Link>
-              </li>
-              <li>
-                <Link to="/#process" className="hover:text-brand-bright">
-                  이용 절차 6단계
-                </Link>
-              </li>
-              <li>
-                <Link to="/#reviews" className="hover:text-brand-bright">
-                  이용 예시
-                </Link>
-              </li>
-              <li>
-                <Link to="/wishlist" className="hover:text-brand-bright">
-                  찜한 차량
-                </Link>
-              </li>
-              <li>
-                <Link to="/applications" className="hover:text-brand-bright">
-                  내 신청
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <h2 className="text-sm font-bold text-white/90">고객센터</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-white/65">
-              <li className="flex items-center gap-2">
-                <IconPhone className="h-4 w-4 text-brand-bright" />
-                <CompanyPhone className="font-semibold text-white" linkClassName="hover:text-brand-bright" />
-              </li>
-              <li className="flex items-center gap-2">
-                <IconChat className="h-4 w-4 text-brand-bright" />
-                <span>{COMPANY.hours}</span>
-              </li>
-              <li className="text-white/50">{companyEmail}</li>
-            </ul>
-          </div>
+    <footer className="border-t border-line bg-mist text-sm text-ink-soft">
+      <div className="mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div><Wordmark className="text-lg font-bold text-ink" /><p className="mt-1">개인, 개인사업자, 법인을 위한 전기차 구독</p></div>
+          <div className="space-y-1"><CompanyPhone className="font-semibold text-ink" linkClassName="hover:text-brand" /><p>{COMPANY.hours}</p><p>{companyEmail}</p></div>
         </div>
-
-        <div className="mt-10 rounded-2xl bg-white/[0.04] p-4 text-xs leading-relaxed text-white/50 ring-1 ring-titanium/60">
-          본 페이지는 1차 프로토타입(MVP)으로, 실제 계약·결제·본인인증은 이뤄지지 않습니다. 표시된 요금·조건·이용 예시는
-          예시이며, 주행 영상은 AI로 제작한 예시입니다(주니퍼 영상 참고 사진: Dllu, CC BY-SA 4.0). 차량 사진:
-          LuvsMG481 · Damian B Oh, CC BY-SA 4.0, Wikimedia Commons (자르기 · 크기 조정 · 여백 채우기). 차량별 출처는 상세 페이지에 있습니다.
-        </div>
-
-        <div className="mt-8 flex flex-col gap-4 border-t border-titanium/50 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="약관 및 정책" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/65">
-            <Link to="/terms" data-testid="footer-terms" className="font-semibold text-white transition hover:text-brand-bright">
-              이용약관
-            </Link>
-            <Link
-              to="/privacy"
-              data-testid="footer-privacy"
-              className="font-semibold text-white transition hover:text-brand-bright"
-            >
-              개인정보처리방침
-            </Link>
-            <Link to="/policy" data-testid="footer-policy" className="font-semibold text-white transition hover:text-brand-bright">
-              구독 운영정책
-            </Link>
-          </nav>
-          <p className="text-xs text-white/35">© 2026 EV:ON. Prototype. All rights reserved.</p>
-        </div>
-
-        <p className="mt-4 text-xs leading-relaxed text-white/35" data-testid="footer-operator">
-          운영 주체: EV:ON(이브이온) · 법인 설립 및 사업자등록 준비 중 · 사업자등록번호: 운영 준비 중 (법인 설립 예정)
-        </p>
+        <nav aria-label="약관과 정책" className="mt-8 flex flex-wrap gap-x-5 border-t border-line pt-3">{DOCS.map(([to, l]) => <Link key={to} to={to} data-testid={`footer-${to.slice(1)}`} className="inline-flex h-11 items-center font-medium text-ink hover:text-brand">{l}</Link>)}</nav>
+        <p className="mt-2 leading-relaxed" data-testid="footer-operator">EV:ON(이브이온), 법인 설립과 사업자등록 준비 중. 사업자등록번호: 운영 준비 중</p>
+        <p className="leading-relaxed">정식 오픈 전 시범 사이트라 실제 계약과 결제는 이루어지지 않습니다.</p>
       </div>
     </footer>
   )

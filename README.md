@@ -4,7 +4,7 @@
 별도 외부 API 키 없이 `npm install` → `npm run build` → `npm run preview` 로 바로 실행됩니다.
 
 > 브랜드명은 **EV:ON (이브이온)** 입니다(이전 이름: MY GARAGE). 차량 사진은 실차 사진, 주행 영상은 AI 제작 예시이며(`CREDITS.md`),
-> 요금·이용 예시·조건은 예시 데이터입니다. 실제 계약·결제·본인인증은 이뤄지지 않습니다.
+> 정식 오픈 전 시범 사이트라 실제 계약·결제·본인인증은 이뤄지지 않습니다. "예시 차량"으로 표시된 차는 화면 확인용이며 요금도 임시값입니다.
 
 ## 기술 스택
 
@@ -13,11 +13,12 @@
   - 모빌리티 + 프로페셔널 팔레트: 딥 옵시디언/스페이스 네이비(`#0B0F17` · `#0F172A` · `#111827`) + 티타늄 슬레이트 보더(`#1F2937` · `#334155`) + 단일 코발트 액센트(`#1D4ED8` / 다크 배경 위 `#60A5FA`) · 라이트 영역은 `#FFFFFF` + 쿨 그레이(`#F8FAFC` · `#F1F5F9`) + 딥 차콜 텍스트(`#0F172A`)
   - 형광 민트 계열 색상은 토큰·클래스·SVG(로고 포함) 전부에서 제거
 - 상태 저장: 브라우저 `localStorage` (찜·신청·문의) — `src/lib/store.js`
+- 글꼴: Pretendard(OFL) — 패키지에 포함해 빌드하므로 외부 CDN 없음
 - 아이콘: 인라인 SVG (`src/components/Icons.jsx`) — 외부 CDN 없음
-- 이미지: `public/images/*.webp` (차량마다 실차 사진 10장 + `-thumb.webp` 목록용 사진 + 영상 첫 장면, 출처는 `CREDITS.md`)
+- 이미지: `public/images/*.webp` (실차 사진 + `-thumb.webp` 작은 사진 + 영상 첫 장면, 출처는 `CREDITS.md` → 사이트의 `#/credits`)
 - 영상: `public/videos/*.mp4` 3개 (AI 제작 예시. 주니퍼는 1080p·24fps, 나머지는 1080p·48fps) + 미니앱용 `*.gif` 3개 (600px·128색·10fps, 개당 5,120KB 이하)
-  - 일반 웹(dist에 .mp4 서빙): `fetch(clip, { method: 'HEAD' })`가 200이면 `<video autoPlay muted loop playsInline>`로 고화질 .mp4 재생
-  - 미니앱(.mp4 업로드 불가): HEAD 실패 → 같은 경로의 `.gif`로 자동 대체 (미니앱 업로드 대상(mp4 제외) 합계 12.79MiB ≤ 30,720KB, 개당 5,120KB 이하)
+  - 일반 웹(dist에 .mp4 서빙): `fetch(clip, { method: 'HEAD' })`가 200이면 `<video muted loop playsInline>`로 고화질 .mp4 재생
+  - 미니앱(.mp4 업로드 불가): HEAD 실패 → 같은 경로의 `.gif`로 자동 대체 (미니앱 업로드 대상(mp4 제외) 합계 30,720KB 이하, 개당 5,120KB 이하)
 
 ## 실행
 
@@ -35,40 +36,38 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 | 경로 | 화면 | 주요 파일 |
 | --- | --- | --- |
-| `/` | 메인 (히어로 슬라이더 · 혜택 · 카탈로그/필터 · 이용 예시 · 6단계 · FAQ · CTA) | `src/pages/HomePage.jsx` |
-| `/cars/:id` | 차량 상세 (갤러리 · 핵심 조건표 · 주행거리별 요금 · 비용 비교 · 6단계 · FAQ · 이용 예시 3건 · 하단 고정 바) | `src/pages/CarDetailPage.jsx` |
+| `/` | 메인 (프로모션·영상 슬라이드, 차량 찾기, 이용 방법, 구독 조건, FAQ) | `src/pages/HomePage.jsx` |
+| `/cars/:id` | 차량 상세 (사진, 요금 칸, 차량 정보, 옵션표, 구독 조건, FAQ, 비슷한 차) | `src/pages/CarDetailPage.jsx` |
 | `/wishlist` | 찜한 차량 | `src/pages/WishlistPage.jsx` |
 | `/applications` | 내 신청 (확인 · 취소 · 삭제) + 문의 내역 | `src/pages/ApplicationsPage.jsx` |
 | `/terms` | 이용약관 (목차 · 조항 스크롤 · 뒤로가기/홈 이동) | `src/pages/TermsPage.jsx` · `src/data/legal.js` |
 | `/privacy` | 개인정보처리방침 | `src/pages/PrivacyPage.jsx` · `src/data/legal.js` |
 | `/policy` | 구독 운영정책 (최소 3개월 · 보증금 1개월분 · 보험 직접 가입 · 약정 주행거리 · 정비/사고/과태료) | `src/pages/PolicyPage.jsx` · `src/data/legal.js` |
+| `/credits` | 사진과 영상 출처 (`CREDITS.md`를 그대로 보여 줌) | `src/pages/CreditsPage.jsx` |
 | 그 외 | 404 | `src/pages/NotFoundPage.jsx` |
 
 ## 주요 컴포넌트
 
-- `HeroSlider` — 대표 전기차 3종(Model Y 주니퍼 · Model Y RWD · Model Y 롱레인지) 자동/수동 슬라이드. 주행 영상 재생, `prefers-reduced-motion`이면 사진으로 대체
-- `TrustStrip` — 기본 조건 4개(Model Y 3대 · 연 2만km 기준 · 보증금 1개월 · 3개월 이후 반납/교체)
-- `Catalog` — 정렬(추천순/낮은 가격순/높은 가격순/짧은 주행거리순) · 칩(전체/새로 입고) · 월 구독료 범위(100만 미만/100~110만/110만 이상)
-- `CarCard` — **전 3대 전기차 주행 영상 카드**(`CAR_VIDEOS`의 `.mp4` → HEAD 200이면 `<video autoPlay muted loop playsInline poster>`, 미니앱은 `.gif` 대체), 차량 기본 정보(연식·주행거리·승차 인원) + 세금계산서 발행 태그, 찜 하트 토글(localStorage), `새로 입고` 뱃지
+- `HeroSlider` — 프로모션을 켠 차가 맨 앞, 그 뒤로 주행 영상이 있는 차. `prefers-reduced-motion`이면 사진으로 대체
+- `Catalog` — 검색, 브랜드·차종·월 구독료 조건, 바로 출고만 보기, 정렬. 조건은 주소창에 남습니다(규칙은 `src/lib/cars.js`)
+- `CarCard`, `CarMedia` — 영상이 있는 차는 영상(미니앱은 gif), 없는 차는 대표 사진
+- `Options` — 차종 기본 옵션과 추가 옵션. 확인된 옵션만 보여 주고 없는 옵션은 적지 않습니다
+- `Terms` — 구독 조건 표(메인·상세 공통)
 - `Gallery` — 상세 이미지 슬라이더(화살표·썸네일·키보드 ←/→)
 - `MileagePlans` — 연간 약정 주행거리(2만~4만km, 초과 1km당 250원) 선택. 고른 거리에 따라 상세·하단 바·신청서의 월 구독료와 보증금이 함께 바뀜. 요금표는 `src/data/mileage.js`
-- `CostCompareTable` — 직접 보유 vs 구독 포함 비교(자동차세·정기점검·소모품·고장 수리·정비 공임·배송비는 포함, 보험료는 고객 직접 가입)
-- `ProcessSteps` — 이용 절차 6단계
-- `FaqAccordion` — 접근성 있는 아코디언(`aria-expanded`/`aria-controls`)
-- `BottomBar` — 상세 하단 고정 바(월 구독료 · 배송 시작일 · `이 차로 신청하기`)
+- `ProcessSteps` — 이용 방법 4단계
+- `BottomBar` — 휴대폰 상세 화면의 하단 신청 줄(PC는 오른쪽 요금 칸)
 - `ApplyModal` — 간편 구독 신청(이름 · 휴대폰 · 이용 기간 3/6/12/24/36개월 · 희망 배송일 · 배송 지역 · 메모 · 약관/개인정보 동의 체크) → 검증 → localStorage 저장 → 접수 완료 화면
 - `ContactModal` — 문의 접수(간단 폼 + 개인정보 수집·이용 동의) → localStorage 저장 → 완료 화면
 - `LegalLayout` — 약관·개인정보·운영정책 공통 레이아웃(데스크톱 고정 목차 + 모바일 접힘 목차, 스크롤 하이라이트, 조항 딥링크 `#/terms#<조항>`)
-- `Reviews` — 이용 예시 6건(상세는 `limit={3}`). **실제 후기가 아닌 가상의 예시**라고 화면에 밝히며, 별점·만족도·재계약률 같은 수치는 넣지 않습니다
 - `ContactInfo` — 대표번호·이메일 표시. `COMPANY.phone`/`email`이 `null`이면 "준비 중"으로 표시
 - `Header`, `Footer`(약관·정책 링크 + 운영 주체 표기)
 
 ## 데이터 (`src/data/cars.json`, `src/data/cars.js`)
 
 - 차량 목록은 `cars.json`에 있고 별도의 관리 프로그램이 저장합니다. 직접 고치지 마세요. 문구·FAQ·영상 연결은 `cars.js`에 있습니다
-- 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 119만 · Model Y 롱레인지(2024) 109만 · Model Y RWD 99만 (월 99~119만 원 **부가세 포함**, 내연기관·하이브리드 없음)
+- `ready`(바로 출고), `sample`(예시), `promo`·`promoText`(맨 위 노출), `options`(기본·추가 옵션)도 관리 프로그램이 정합니다. 옵션 이름과 차종별 기본 옵션은 `options.json`에 있습니다
 - 공통 조건: 연 2만km 기준(약정 거리별 요금) · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
-- 이용 예시(`USE_CASES`): 개인·가족·개인사업자·법인 상황별 가상 예시 6건
 - 배송 시작일은 `오늘 + 차량별 리드타임(영업일)` 으로 계산 (`src/lib/format.js`의 `earliestDelivery`)
 - localStorage 키: `evon.wishlist.v1`, `evon.applications.v1`, `evon.inquiries.v1` · 접수번호 형식 `EV-YYYYMMDD-XXXX`. 이전 `mygarage.*` 데이터는 첫 방문 때 자동으로 옮겨집니다
 

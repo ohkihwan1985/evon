@@ -1,315 +1,57 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARS, HERO_COPY, HERO_IDS, HERO_VIDEOS, videoPoster } from '../data/cars.js'
-import { man, cn } from '../lib/format.js'
-import { BASE_LABEL, PLAN_RANGE_LABEL } from '../data/mileage.js'
-import {
-  IconArrowRight,
-  IconChevronLeft,
-  IconChevronRight,
-  IconGauge,
-  IconRefresh,
-  IconWallet,
-  IconTruck,
-  IconSpark,
-  Wordmark,
-} from './Icons.jsx'
+import { CARS, CAR_VIDEOS } from '../data/cars.js'
+import { cn, man } from '../lib/format.js'
+import { CarStatus } from './CarCard.jsx'
+import CarMedia from './CarMedia.jsx'
+import { IconChevronLeft, IconChevronRight, IconPause, IconPlay } from './Icons.jsx'
 
-const defaultCopy = (car) =>
-  car && {
-    kicker: `${car.year}년형 · 월 ${man(car.monthly)}`,
-    headline: ['지금 구독할 수 있는', car.shortName],
-    sub: car.tagline,
-  }
-
-// 대표 차량이 모두 사이트에서 내려가면 보이는 차량으로 대신 채웁니다.
-const heroIds = HERO_IDS.some((id) => CARS.some((c) => c.id === id)) ? HERO_IDS : CARS.slice(0, 3).map((c) => c.id)
-const SLIDES = heroIds.map((id) => ({
-  car: CARS.find((c) => c.id === id),
-  copy: HERO_COPY[id] || defaultCopy(CARS.find((c) => c.id === id)),
-  video: HERO_VIDEOS[id] || null,
-})).filter((s) => s.car)
-
-const PERKS = [
-  { icon: IconGauge, label: `${PLAN_RANGE_LABEL} 선택` },
-  { icon: IconRefresh, label: '3개월 후 자유 반납' },
-  { icon: IconWallet, label: '보증금 1개월' },
-  { icon: IconTruck, label: '수도권 무료 탁송' },
-]
-
-const SLIDE_MS = 6500
+// 어드민에서 프로모션을 켠 차가 맨 앞에 옵니다. 그 뒤로 주행 영상이 있는 차를 보여 줍니다.
+const byOrder = [...CARS].sort((a, b) => a.recommended - b.recommended)
+const SLIDES = [...new Set([...byOrder.filter((c) => c.promo), ...byOrder.filter((c) => CAR_VIDEOS[c.id]), ...byOrder.slice(0, 1)])].slice(0, 5)
+const SLIDE_MS = 7000
 
 export default function HeroSlider() {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [reduceMotion, setReduceMotion] = useState(false)
-  const [useVideo, setUseVideo] = useState(false)
-  const timer = useRef(null)
-  const videoRefs = useRef([])
+  const [auto, setAuto] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [hover, setHover] = useState(false)
+  const go = (n) => setIndex((n + SLIDES.length) % SLIDES.length)
 
   useEffect(() => {
-    const firstVideo = SLIDES[0]?.video
-    if (!firstVideo) return undefined
-    let cancelled = false
-    fetch(firstVideo, { method: 'HEAD' })
-      .then((res) => {
-        if (!cancelled && res.ok) setUseVideo(true)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
+    if (!auto || hover || SLIDES.length < 2) return undefined
+    const t = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), SLIDE_MS)
+    return () => clearTimeout(t)
+  }, [auto, hover, index])
 
-  const go = useCallback((next) => {
-    setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length)
-  }, [])
-
-  // 모션 최소화 설정(OS) 존중 — 영상 자동재생·돌리 효과를 끄고 포스터 이미지만 보여줍니다.
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduceMotion(mq.matches)
-    update()
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', update)
-      return () => mq.removeEventListener('change', update)
-    }
-    mq.addListener?.(update)
-    return () => mq.removeListener?.(update)
-  }, [])
-
-  // 활성 슬라이드 영상만 재생, 나머지는 일시정지 (모바일 데이터·배터리 절약)
-  useEffect(() => {
-    videoRefs.current.forEach((video, i) => {
-      if (!video) return
-      video.muted = true
-      if (i === index && !reduceMotion) {
-        try {
-          video.currentTime = 0
-        } catch {
-          /* metadata not ready yet */
-        }
-        const played = video.play()
-        if (played && typeof played.catch === 'function') played.catch(() => {})
-      } else {
-        video.pause()
-      }
-    })
-  }, [index, reduceMotion])
-
-  useEffect(() => {
-    if (paused || reduceMotion) return undefined
-    timer.current = window.setTimeout(() => go(index + 1), SLIDE_MS)
-    return () => window.clearTimeout(timer.current)
-  }, [index, paused, go, reduceMotion])
-
+  if (!SLIDES.length) return null
   return (
-    <section
-      className="relative overflow-hidden bg-obsidian text-white"
-      aria-roledescription="carousel"
-      aria-label="대표 차량"
-      data-testid="hero-slider"
-      data-layout="editorial-split"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
-    >
-      {/* 에디토리얼 배경 — 옅은 블루프린트 그리드 + 코발트 글로우 */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(70%_65%_at_82%_20%,rgba(37,99,235,0.28)_0%,rgba(11,15,23,0)_70%)]" />
-        <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] [background-size:72px_72px]" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-titanium/60" />
-      </div>
-
-      <div className="relative mx-auto h-[760px] max-w-[1200px] px-4 sm:h-[780px] sm:px-6 md:h-[620px] lg:h-[620px]">
-        {SLIDES.map(({ car, copy, video }, i) => {
-          const active = i === index
+    <section aria-roledescription="carousel" aria-label="추천 차량" data-testid="hero-slider" className="mx-auto max-w-[1240px] sm:px-6 sm:pt-5" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setHover(true)} onBlurCapture={() => setHover(false)}>
+      <div className="relative h-[400px] overflow-hidden bg-obsidian text-white sm:h-[420px] sm:rounded-xl">
+        {SLIDES.map((car, i) => {
+          const on = i === index
           return (
-            <div
-              key={car.id}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} / ${SLIDES.length}`}
-              aria-hidden={!active}
-              data-testid={`hero-slide-${car.id}`}
-              className={cn(
-                'absolute inset-0 transition-opacity duration-[1200ms] ease-out will-change-[opacity]',
-                active ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
-              )}
-            >
-              <div className="grid h-full grid-cols-1 items-center gap-5 px-4 pb-14 pt-6 sm:px-6 md:grid-cols-12 md:gap-8 md:pb-16 md:pt-8 lg:gap-12">
-                {/* 왼쪽: 에디토리얼 카피 */}
-                <div
-                  className={cn(
-                    'flex flex-col justify-center transition-transform duration-[900ms] ease-out md:col-span-6',
-                    active ? 'translate-y-0' : 'translate-y-2',
-                  )}
-                >
-                  <p
-                    className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-white/85"
-                    data-testid="hero-brand-line"
-                  >
-                    <span className="h-1.5 w-6 rounded-full bg-brand-bright" aria-hidden="true" />
-                    <Wordmark dark />
-                    <span className="hidden font-medium normal-case tracking-normal text-white/50 sm:inline">
-                      · 100% 전기차 구독
-                    </span>
-                  </p>
-
-                  <span className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-brand-bright ring-1 ring-brand-bright/30 backdrop-blur sm:text-xs">
-                    <IconSpark className="h-3.5 w-3.5" />
-                    {copy.kicker}
-                  </span>
-
-                  <h1 className="mt-3 text-[30px] font-extrabold leading-[1.12] tracking-tight sm:text-[38px] md:text-[32px] lg:text-[50px]">
-                    <span className="block">{copy.headline[0]}</span>
-                    <span className="mt-0.5 block text-brand-bright">{copy.headline[1]}</span>
-                  </h1>
-                  <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/70 sm:text-[15px] lg:text-[16px]">
-                    {copy.sub}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span className="text-sm font-medium text-white/65">월</span>
-                    <span className="text-[28px] font-extrabold tracking-tight sm:text-[32px]">{man(car.monthly)}</span>
-                    <span className="text-xs text-white/55 sm:text-sm">{BASE_LABEL} 기준 · 부가세 포함 · 보증금 {man(car.monthly)}</span>
-                  </div>
-
-                  <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] text-white/70 sm:text-[13px]">
-                    {PERKS.map(({ icon: Icon, label }) => (
-                      <li key={label} className="inline-flex items-center gap-1.5">
-                        <Icon className="h-4 w-4 shrink-0 text-brand-bright" />
-                        {label}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                    <Link
-                      to={`/cars/${car.id}`}
-                      data-testid={`hero-detail-${car.id}`}
-                      tabIndex={active ? 0 : -1}
-                      className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-[14px] font-bold text-white shadow-lg shadow-brand/30 ring-1 ring-brand-bright/40 transition hover:bg-brand-dark sm:px-6 sm:py-3.5 sm:text-[15px]"
-                    >
-                      자세히 보기
-                      <IconArrowRight className="h-5 w-5" />
-                    </Link>
-                    <span className="hidden items-center gap-1.5 text-[11px] font-medium text-white/45 lg:inline-flex">
-                      <span className="h-1 w-1 rounded-full bg-brand-bright" aria-hidden="true" />
-                      사업자·법인 세금계산서 발행 가능
-                    </span>
-                  </div>
-                </div>
-
-                {/* 오른쪽: 차량 영상 */}
-                <div className="relative md:col-span-6">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-ink-2 ring-1 ring-titanium/70 shadow-float sm:aspect-[2/1] md:aspect-[4/3] lg:aspect-[5/4]">
-                    <div
-                      className={cn(
-                        'hero-media absolute inset-0',
-                        active && !reduceMotion ? 'hero-dolly' : 'hero-media-idle',
-                      )}
-                    >
-                      {video && !reduceMotion && useVideo ? (
-                        <video
-                          ref={(el) => {
-                            videoRefs.current[i] = el
-                          }}
-                          src={video}
-                          poster={videoPoster(video)}
-                          autoPlay={active}
-                          muted
-                          loop
-                          playsInline
-                          preload={i === 0 ? 'auto' : 'metadata'}
-                          onError={() => setUseVideo(false)}
-                          aria-hidden="true"
-                          tabIndex={-1}
-                          data-testid={`hero-video-${car.id}`}
-                          className="absolute inset-0 h-full w-full scale-[1.02] object-cover object-center"
-                        />
-                      ) : (
-                        <img
-                          src={video && !reduceMotion ? video.replace(/\.mp4$/, '.gif') : car.images[0]}
-                          alt=""
-                          className="absolute inset-0 h-full w-full scale-[1.02] object-cover object-center"
-                          loading={i === 0 ? 'eager' : 'lazy'}
-                        />
-                      )}
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian/75 via-obsidian/5 to-transparent" />
-
-                    <span className="absolute left-3 top-3 rounded-full bg-obsidian/70 px-2.5 py-1 text-[10px] font-bold text-white/85 ring-1 ring-white/15 backdrop-blur sm:left-4 sm:top-4">
-                      전기차 {String(i + 1).padStart(2, '0')}
-                    </span>
-
-                    <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 sm:inset-x-4 sm:bottom-4">
-                      <div className="min-w-0">
-                        <p className="truncate text-[15px] font-extrabold tracking-tight sm:text-lg">
-                          {car.brandKo} {car.model}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-white/65">
-                          {car.year}년형 · {car.category} · {car.fuel === 'EV' ? '전기차 (EV)' : car.fuel}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold text-white shadow-sm shadow-brand/30 ring-1 ring-brand-bright/40 sm:text-[11px]">
-                        {car.deliveryLeadDays}영업일 내 탁송
-                      </span>
-                    </div>
-                  </div>
-                </div>
+            <div key={car.id} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${SLIDES.length}`} aria-hidden={!on} data-testid={`hero-slide-${car.id}`} className={cn('absolute inset-0 transition-opacity duration-700', on ? 'z-10 opacity-100' : 'pointer-events-none opacity-0')}>
+              <CarMedia car={car} active={on} eager={i === 0} kind="hero" />
+              <div className="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/50 to-transparent sm:bg-gradient-to-r sm:from-obsidian/85 sm:via-obsidian/35 sm:to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 pb-16 sm:inset-y-0 sm:flex sm:max-w-lg sm:flex-col sm:justify-center sm:p-12">
+                {car.promo ? <p className="mb-2 w-fit rounded bg-brand px-2.5 py-1 text-[13px] font-semibold" data-testid="hero-promo">{car.promoText || '추천'}</p> : null}
+                <h2 className="mt-1 text-2xl font-bold leading-tight sm:text-[34px]">{car.brandKo} {car.model}</h2>
+                <p className="mt-2 text-xl font-bold tabular sm:text-2xl">월 {man(car.monthly)}</p>
+                <p className="mt-1 text-sm text-white/80">연 2만km, 부가세 포함</p>
+                <p className="mt-1 text-sm [&>span]:text-white/80"><CarStatus car={car} /></p>
+                <Link to={`/cars/${car.id}`} tabIndex={on ? 0 : -1} data-testid={`hero-detail-${car.id}`} className="mt-4 inline-flex h-11 w-fit items-center rounded-lg bg-white px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-mist-2">차량 보기</Link>
               </div>
             </div>
           )
         })}
-
-        {/* 컨트롤 */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30">
-          <div className="pointer-events-auto flex items-center justify-between px-4 pb-4 sm:px-6 sm:pb-5">
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="슬라이드 선택">
-              {SLIDES.map((s, i) => (
-                <button
-                  key={s.car.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`${i + 1}번째 슬라이드: ${s.car.shortName}`}
-                  data-testid={`hero-dot-${i}`}
-                  onClick={() => go(i)}
-                  className={cn(
-                    'h-1.5 rounded-full transition-all duration-300',
-                    i === index ? 'w-8 bg-brand-bright' : 'w-4 bg-white/25 hover:bg-white/50',
-                  )}
-                />
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="mr-1 text-xs font-semibold tabular text-white/60" data-testid="hero-counter">
-                {String(index + 1).padStart(2, '0')} / {String(SLIDES.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                aria-label="이전 슬라이드"
-                data-testid="hero-prev"
-                onClick={() => go(index - 1)}
-                className="rounded-full bg-white/[0.06] p-2.5 text-white ring-1 ring-titanium/70 transition hover:bg-white/15"
-              >
-                <IconChevronLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="다음 슬라이드"
-                data-testid="hero-next"
-                onClick={() => go(index + 1)}
-                className="rounded-full bg-white/[0.06] p-2.5 text-white ring-1 ring-titanium/70 transition hover:bg-white/15"
-              >
-                <IconChevronRight className="h-5 w-5" />
-              </button>
-            </div>
+        {SLIDES.length > 1 ? (
+          <div className="absolute bottom-3 right-3 z-20 flex items-center rounded-full bg-obsidian/60 px-1 text-sm">
+            <button type="button" aria-label="이전 차량" data-testid="hero-prev" onClick={() => go(index - 1)} className="grid size-10 place-items-center"><IconChevronLeft className="size-4" /></button>
+            <span className="tabular" data-testid="hero-counter">{index + 1} / {SLIDES.length}</span>
+            <button type="button" aria-label="다음 차량" data-testid="hero-next" onClick={() => go(index + 1)} className="grid size-10 place-items-center"><IconChevronRight className="size-4" /></button>
+            <button type="button" aria-label={auto ? '자동 넘김 멈추기' : '자동 넘김 켜기'} data-testid="hero-auto" onClick={() => setAuto(!auto)} className="grid size-10 place-items-center">{auto ? <IconPause className="size-4" /> : <IconPlay className="size-4" />}</button>
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   )

@@ -11,7 +11,7 @@ function StatusPill({ status }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold',
+        'inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-bold',
         active ? 'bg-brand-soft text-brand' : 'bg-mist text-ink-mute',
       )}
     >
@@ -28,9 +28,8 @@ export default function ApplicationsPage() {
 
   return (
     <div className="mx-auto min-h-[60vh] max-w-[960px] px-4 py-10 sm:px-6 sm:py-14" data-testid="applications-page">
-      <p className="text-xs font-bold text-brand">내 신청</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
+        <h1 className="text-[28px] font-bold leading-tight sm:text-4xl">
           내 신청{' '}
           <span className="text-brand" data-testid="applications-total">
             {applications.length}
@@ -39,7 +38,7 @@ export default function ApplicationsPage() {
         </h1>
         <Link
           to="/#catalog"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft transition hover:text-brand"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft transition-colors hover:text-brand"
         >
           차량 둘러보기
           <IconArrowRight className="h-4 w-4" />
@@ -52,7 +51,7 @@ export default function ApplicationsPage() {
       {applications.length === 0 ? (
         <div
           data-testid="applications-empty"
-          className="mt-8 flex flex-col items-center justify-center rounded-3xl border border-dashed border-line bg-mist/50 px-6 py-20 text-center"
+          className="mt-8 flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-mist/50 px-6 py-20 text-center"
         >
           <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-ink-mute shadow-sm ring-1 ring-line">
             <IconDoc className="h-8 w-8" />
@@ -64,7 +63,7 @@ export default function ApplicationsPage() {
           <Link
             to="/#catalog"
             data-testid="applications-empty-cta"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-ink-2"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-ink-2"
           >
             차량 둘러보기
             <IconArrowRight className="h-4 w-4" />
@@ -81,26 +80,26 @@ export default function ApplicationsPage() {
                 data-testid={`application-${app.id}`}
                 data-status={app.status}
                 className={cn(
-                  'overflow-hidden rounded-3xl border shadow-card',
+                  'overflow-hidden rounded-xl border',
                   canceled ? 'border-line bg-mist/40' : 'border-line bg-white',
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5 sm:px-6">
-                  <div className="flex items-center gap-2 text-xs text-ink-mute">
+                  <div className="flex items-center gap-2 text-[13px] text-ink-mute">
                     <span>접수번호</span>
                     <strong className="font-bold text-ink tabular" data-testid="application-ticket">
                       {app.id}
                     </strong>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-ink-mute">{formatCreatedAt(app.createdAt)}</span>
+                    <span className="text-[13px] text-ink-mute">{formatCreatedAt(app.createdAt)}</span>
                     <StatusPill status={app.status} />
                   </div>
                 </div>
 
                 <div className="grid gap-5 px-5 py-5 sm:grid-cols-[180px_1fr] sm:px-6">
                   {car ? (
-                    <Link to={`/cars/${app.carId}`} className="block overflow-hidden rounded-2xl bg-mist">
+                    <Link to={`/cars/${app.carId}`} className="block overflow-hidden rounded-lg bg-mist">
                       <img
                         src={app.image}
                         alt={`${app.brandKo} ${app.model}`}
@@ -108,14 +107,14 @@ export default function ApplicationsPage() {
                       />
                     </Link>
                   ) : (
-                    <div className="grid aspect-[16/10] place-items-center rounded-2xl bg-mist text-xs text-ink-mute">
+                    <div className="grid aspect-[16/10] place-items-center rounded-lg bg-mist text-[13px] text-ink-mute">
                       현재 운영하지 않는 차량
                     </div>
                   )}
 
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand">{app.brand}</p>
-                    <h2 className={cn('mt-0.5 text-lg font-bold tracking-tight', canceled && 'text-ink-mute line-through')}>
+                    <p className="text-[13px] font-bold text-brand">{app.brand}</p>
+                    <h2 className={cn('mt-0.5 text-lg font-bold', canceled && 'text-ink-mute line-through')}>
                       {app.brandKo} {app.model}
                     </h2>
 
@@ -164,7 +163,7 @@ export default function ApplicationsPage() {
                       {car ? (
                         <Link
                           to={`/cars/${car.id}`}
-                          className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink transition hover:border-ink/30"
+                          className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-ink/30"
                         >
                           차량 상세 보기
                           <IconArrowRight className="h-3.5 w-3.5" />
@@ -175,7 +174,7 @@ export default function ApplicationsPage() {
                           type="button"
                           onClick={() => setConfirmId(app.id)}
                           data-testid={`cancel-${app.id}`}
-                          className="rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft transition hover:border-rose-200 hover:text-rose-500"
+                          className="rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft transition-colors hover:border-rose-200 hover:text-rose-500"
                         >
                           신청 취소
                         </button>
@@ -184,7 +183,7 @@ export default function ApplicationsPage() {
                           type="button"
                           onClick={() => removeApplication(app.id)}
                           data-testid={`remove-${app.id}`}
-                          className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft transition hover:border-rose-200 hover:text-rose-500"
+                          className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft transition-colors hover:border-rose-200 hover:text-rose-500"
                         >
                           <IconTrash className="h-3.5 w-3.5" />
                           내역 삭제
@@ -194,7 +193,7 @@ export default function ApplicationsPage() {
 
                     {confirmId === app.id && !canceled ? (
                       <div
-                        className="mt-3 flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                        className="mt-3 flex flex-col gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3.5 sm:flex-row sm:items-center sm:justify-between"
                         data-testid={`confirm-box-${app.id}`}
                       >
                         <p className="text-[13px] font-medium text-rose-600">
@@ -233,21 +232,21 @@ export default function ApplicationsPage() {
 
       {inquiries.length > 0 ? (
         <section className="mt-14" aria-labelledby="inquiries-title">
-          <h2 id="inquiries-title" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+          <h2 id="inquiries-title" className="flex items-center gap-2 text-xl font-bold">
             <IconChat className="h-5 w-5 text-brand" />
             문의 내역
           </h2>
           <ul className="mt-4 grid gap-3" data-testid="inquiries-list">
             {inquiries.map((q) => (
-              <li key={q.id} className="rounded-2xl border border-line bg-white p-4 text-sm shadow-card">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-mute">
+              <li key={q.id} className="rounded-lg border border-line bg-white p-4 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-mute">
                   <span>
                     접수번호 <strong className="font-bold text-ink tabular">{q.id}</strong>
                   </span>
                   <span>{formatCreatedAt(q.createdAt)}</span>
                 </div>
                 <p className="mt-2 text-ink-soft">“{q.message}”</p>
-                <p className="mt-1.5 text-xs text-ink-mute">
+                <p className="mt-1.5 text-[13px] text-ink-mute">
                   {q.name} · {q.phone} · 담당 매니저가 영업일 1일 이내 연락드립니다.
                 </p>
               </li>
@@ -256,7 +255,7 @@ export default function ApplicationsPage() {
         </section>
       ) : null}
 
-      <p className="mt-10 text-xs leading-relaxed text-ink-mute">
+      <p className="mt-10 text-[13px] leading-relaxed text-ink-mute">
         * 1차 프로토타입에서는 신청 내역이 이 브라우저(localStorage)에만 저장되며, 실제 접수와 상담은 정식 오픈 후 시작됩니다.
       </p>
     </div>

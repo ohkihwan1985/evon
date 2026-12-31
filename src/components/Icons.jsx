@@ -221,6 +221,39 @@ export function IconTrash({ className = 'h-5 w-5', ...rest }) {
   )
 }
 
+export function IconSearch({ className = 'h-5 w-5', ...rest }) {
+  return (
+    <Svg className={className} {...rest}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </Svg>
+  )
+}
+
+export function IconFilter({ className = 'h-5 w-5', ...rest }) {
+  return (
+    <Svg className={className} {...rest}>
+      <path d="M4 7h16M7 12h10M10 17h4" />
+    </Svg>
+  )
+}
+
+export function IconPause({ className = 'h-5 w-5', ...rest }) {
+  return (
+    <Svg className={className} {...rest}>
+      <path d="M8.5 5.5v13M15.5 5.5v13" />
+    </Svg>
+  )
+}
+
+export function IconPlay({ className = 'h-5 w-5', ...rest }) {
+  return (
+    <Svg filled className={className} {...rest}>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </Svg>
+  )
+}
+
 /** EV:ON 심볼 — 켜짐(ON) 위치에 있는 스위치 */
 export function LogoMark({ className = 'h-8 w-8' }) {
   return (

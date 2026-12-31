@@ -7,9 +7,9 @@ import { cn, formatPhone, isValidPhone } from '../lib/format.js'
 import { IconCheck, IconPhone, IconChat, IconInfo } from './Icons.jsx'
 
 const fieldBase =
-  'w-full rounded-2xl border bg-white px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-brand focus:ring-4 focus:ring-brand/10'
+  'w-full rounded-lg border bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-mute/70 focus:border-brand focus:ring-2 focus:ring-brand/20'
 
-export default function ContactModal({ open, onClose }) {
+export default function ContactModal({ open, onClose, message: preset = '' }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
@@ -21,11 +21,11 @@ export default function ContactModal({ open, onClose }) {
     if (!open) return
     setName('')
     setPhone('')
-    setMessage('')
+    setMessage(preset)
     setAgreed(false)
     setErrors({})
     setCreated(null)
-  }, [open])
+  }, [open, preset])
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -52,31 +52,31 @@ export default function ContactModal({ open, onClose }) {
       <div className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6" data-testid="contact-body">
         {created ? (
           <div className="py-4 text-center" data-testid="contact-success">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/25 ring-4 ring-brand-soft">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white">
               <IconCheck className="h-8 w-8" />
             </div>
-            <h3 className="mt-4 text-xl font-extrabold tracking-tight">문의가 접수되었습니다</h3>
+            <h3 className="mt-4 text-xl font-bold">문의가 접수되었습니다</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               접수번호 <strong className="font-bold text-ink tabular">{created.id}</strong>
               <br />
               <strong className="font-bold text-ink">{created.phone}</strong> 번호로 연락드리겠습니다.
             </p>
-            <p className="mt-4 rounded-2xl bg-mist p-3 text-left text-[13px] text-ink-soft">
+            <p className="mt-4 rounded-lg bg-mist p-3 text-left text-[13px] text-ink-soft">
               “{created.message}”
             </p>
-            <p className="mt-3 text-xs text-ink-mute">접수한 문의는 ‘내 신청’ 페이지의 문의 내역에서 확인할 수 있습니다.</p>
+            <p className="mt-3 text-[13px] text-ink-mute">접수한 문의는 ‘내 신청’ 페이지의 문의 내역에서 확인할 수 있습니다.</p>
             <button
               type="button"
               onClick={onClose}
               data-testid="contact-close"
-              className="mt-5 w-full rounded-2xl bg-ink py-3.5 text-sm font-bold text-white transition hover:bg-ink-2"
+              className="mt-5 w-full rounded-lg bg-ink py-3.5 text-sm font-bold text-white transition-colors hover:bg-ink-2"
             >
               확인
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
-            <div className="grid grid-cols-1 gap-2 rounded-2xl bg-mist p-4 text-[13px] sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 rounded-lg bg-mist p-4 text-[13px] sm:grid-cols-3">
               <CompanyPhone
                 icon={<IconPhone className="h-4 w-4 text-brand" />}
                 className="flex items-center gap-2 font-bold"
@@ -153,7 +153,7 @@ export default function ContactModal({ open, onClose }) {
               </div>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-line bg-white p-4" data-testid="contact-consent">
+            <div className="mt-4 rounded-lg border border-line bg-white p-4" data-testid="contact-consent">
               <label htmlFor="contact-agree" className="flex cursor-pointer items-start gap-2.5">
                 <input
                   id="contact-agree"
@@ -174,7 +174,7 @@ export default function ContactModal({ open, onClose }) {
                   동의합니다.
                 </span>
               </label>
-              <p className="mt-1.5 pl-[28px] text-[12px] leading-relaxed text-ink-mute">
+              <p className="mt-1.5 pl-[28px] text-[13px] leading-relaxed text-ink-mute">
                 <a
                   href="#/privacy"
                   target="_blank"
@@ -201,11 +201,11 @@ export default function ContactModal({ open, onClose }) {
             <button
               type="submit"
               data-testid="contact-submit"
-              className="mt-5 w-full rounded-2xl bg-brand py-4 text-[16px] font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
+              className="mt-5 w-full rounded-lg bg-brand py-4 text-[16px] font-bold text-white transition-colors hover:bg-brand-dark"
             >
               문의 접수하기
             </button>
-            <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-mute">
+            <p className="mt-3 flex items-start gap-1.5 text-[13px] leading-relaxed text-ink-mute">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               1차 프로토타입에서는 입력하신 내용이 이 브라우저에만 저장되며 외부로 전송되지 않습니다.
             </p>

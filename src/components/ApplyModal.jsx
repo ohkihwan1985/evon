@@ -21,7 +21,7 @@ const METRO = ['서울', '경기', '인천']
 const LOCAL = ['부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주']
 
 const fieldBase =
-  'w-full rounded-2xl border bg-white px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-mute/70 focus:border-brand focus:ring-4 focus:ring-brand/10'
+  'w-full rounded-lg border bg-white px-4 py-3 text-base text-ink outline-none transition-colors placeholder:text-ink-mute/70 focus:border-brand focus:ring-2 focus:ring-brand/20'
 const fieldOk = 'border-line'
 const fieldErr = 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500/10'
 
@@ -141,10 +141,10 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
       {step === 'form' ? (
         <form ref={formRef} onSubmit={handleSubmit} noValidate className="overflow-y-auto px-5 py-5 sm:px-6 sm:py-6" data-testid="apply-form">
           {/* 차량 요약 */}
-          <div className="flex items-center gap-4 rounded-2xl bg-mist p-3.5" data-testid="apply-summary">
+          <div className="flex items-center gap-4 rounded-lg bg-mist p-3.5" data-testid="apply-summary">
             <img src={car.images[0]} alt="" className="h-16 w-24 shrink-0 rounded-xl object-cover" />
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-brand">{car.brand}</p>
+              <p className="text-[13px] font-bold text-brand">{car.brand}</p>
               <p className="truncate text-[15px] font-bold">
                 {car.brandKo} {car.model}
               </p>
@@ -218,7 +218,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                     data-testid={`apply-term-${t}`}
                     onClick={() => setTerm(t)}
                     className={cn(
-                      'rounded-2xl border py-3 text-sm font-bold transition',
+                      'rounded-lg border py-3 text-sm font-bold transition',
                       term === t
                         ? 'border-brand bg-brand text-white shadow-sm'
                         : 'border-line bg-white text-ink-soft hover:border-brand/40 hover:text-ink',
@@ -229,7 +229,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                 ))}
               </div>
               {term === 3 ? (
-                <p className="mt-2 text-xs text-ink-mute">3개월은 최소 이용 기간입니다. 이후에는 위약금 없이 반납할 수 있어요.</p>
+                <p className="mt-2 text-[13px] text-ink-mute">3개월은 최소 이용 기간입니다. 이후에는 위약금 없이 반납할 수 있어요.</p>
               ) : null}
             </fieldset>
 
@@ -251,7 +251,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs text-ink-mute">약정 거리를 넘기면 1km당 {EXCESS_PER_KM}원이 추가되며 반납할 때 정산합니다.</p>
+              <p className="mt-2 text-[13px] text-ink-mute">약정 거리를 넘기면 1km당 {EXCESS_PER_KM}원이 추가되며 반납할 때 정산합니다.</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -278,7 +278,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                 {errors.deliveryDate ? (
                   <FieldError id="apply-date-err">{errors.deliveryDate}</FieldError>
                 ) : (
-                  <p id="apply-date-help" className="mt-1.5 text-xs text-ink-mute">
+                  <p id="apply-date-help" className="mt-1.5 text-[13px] text-ink-mute">
                     가장 빠른 배송일은 {dateKo(new Date(minDate))}입니다.
                   </p>
                 )}
@@ -311,7 +311,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                     ))}
                   </optgroup>
                 </select>
-                <p className="mt-1.5 text-xs text-ink-mute">
+                <p className="mt-1.5 text-[13px] text-ink-mute">
                   {isMetro ? '수도권 — 배송비 무료' : '지방 — 상담 후 배송비 협의'}
                 </p>
               </div>
@@ -334,7 +334,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-line bg-white p-4" data-testid="apply-consent">
+          <div className="mt-5 rounded-lg border border-line bg-white p-4" data-testid="apply-consent">
             <label htmlFor="apply-agree" className="flex cursor-pointer items-start gap-2.5">
               <input
                 id="apply-agree"
@@ -355,7 +355,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
                 수집·이용에 동의합니다.
               </span>
             </label>
-            <p className="mt-1.5 pl-[28px] text-[12px] leading-relaxed text-ink-mute">
+            <p className="mt-1.5 pl-[28px] text-[13px] leading-relaxed text-ink-mute">
               전문 열람:{' '}
               <a
                 href="#/terms"
@@ -390,7 +390,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
             <FieldError id="apply-agree-err">{errors.agree}</FieldError>
           </div>
 
-          <div className="mt-5 rounded-2xl border border-line bg-mist/60 p-4 text-[13px]">
+          <div className="mt-5 rounded-lg border border-line bg-mist/60 p-4 text-[13px]">
             <div className="flex items-center justify-between">
               <span className="text-ink-soft">월 구독료 (부가세 포함 · {annualKmLabel(annualKm)})</span>
               <span className="font-bold">월 {man(monthly)}</span>
@@ -408,28 +408,28 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
           <button
             type="submit"
             data-testid="apply-submit"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand py-4 text-[16px] font-bold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark active:scale-[0.99]"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-4 text-[16px] font-bold text-white transition-colors hover:bg-brand-dark"
           >
             구독 신청 접수
             <IconArrowRight className="h-5 w-5" />
           </button>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-mute">
+          <p className="mt-3 text-center text-[13px] leading-relaxed text-ink-mute">
             이 페이지는 1차 프로토타입입니다. 입력하신 내용은 이 브라우저에만 저장되며 외부로 전송되지 않습니다.
           </p>
         </form>
       ) : (
         <div ref={successRef} tabIndex={-1} className="overflow-y-auto px-5 py-7 text-center outline-none sm:px-6" data-testid="apply-success">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white shadow-lg shadow-brand/25 ring-4 ring-brand-soft">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand text-white">
             <IconCheck className="h-8 w-8" />
           </div>
-          <h3 className="mt-4 text-xl font-extrabold tracking-tight">EV:ON 구독 신청이 접수되었습니다</h3>
+          <h3 className="mt-4 text-xl font-bold">EV:ON 구독 신청이 접수되었습니다</h3>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             전용 매니저가 <strong className="font-bold text-ink">영업일 1일 이내</strong>에
             <br />
             <strong className="font-bold text-ink">{created?.phone}</strong> 번호로 연락드립니다.
           </p>
 
-          <div className="mt-5 rounded-2xl bg-mist p-4 text-left text-[13px]" data-testid="apply-success-summary">
+          <div className="mt-5 rounded-lg bg-mist p-4 text-left text-[13px]" data-testid="apply-success-summary">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-ink-soft">접수번호</span>
               <strong className="font-bold tabular" data-testid="apply-ticket">
@@ -474,7 +474,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
             </dl>
           </div>
 
-          <div className="mt-2 flex items-center justify-center gap-4 text-[11px] text-ink-mute">
+          <div className="mt-2 flex items-center justify-center gap-4 text-[13px] text-ink-mute">
             <span className="inline-flex items-center gap-1">
               <IconCalendar className="h-3.5 w-3.5" /> {dateKoFull(created?.deliveryDate)}
             </span>
@@ -491,7 +491,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
               to="/applications"
               onClick={onClose}
               data-testid="apply-go-applications"
-              className="inline-flex items-center justify-center rounded-2xl bg-ink py-3.5 text-sm font-bold text-white transition hover:bg-ink-2"
+              className="inline-flex items-center justify-center rounded-lg bg-ink py-3.5 text-sm font-bold text-white transition-colors hover:bg-ink-2"
             >
               내 신청 확인
             </Link>
@@ -499,7 +499,7 @@ export default function ApplyModal({ car, open, onClose, annualKm, onAnnualKmCha
               type="button"
               onClick={onClose}
               data-testid="apply-close"
-              className="inline-flex items-center justify-center rounded-2xl border border-line bg-white py-3.5 text-sm font-bold text-ink transition hover:bg-mist"
+              className="inline-flex items-center justify-center rounded-lg border border-line bg-white py-3.5 text-sm font-bold text-ink transition-colors hover:bg-mist"
             >
               닫기
             </button>

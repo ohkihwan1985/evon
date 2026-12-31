@@ -1,0 +1,450 @@
+{
+ "groups": [
+  {
+   "name": "외관·휠",
+   "items": [
+    {
+     "key": "glass_roof",
+     "name": "파노라마 글라스루프"
+    },
+    {
+     "key": "sunroof",
+     "name": "선루프"
+    },
+    {
+     "key": "ec_roof",
+     "name": "투과조절 루프"
+    },
+    {
+     "key": "led_head",
+     "name": "LED 헤드램프"
+    },
+    {
+     "key": "matrix_led",
+     "name": "매트릭스·픽셀 램프"
+    },
+    {
+     "key": "power_tailgate",
+     "name": "전동 트렁크"
+    },
+    {
+     "key": "wheel_19",
+     "name": "19인치 휠"
+    },
+    {
+     "key": "wheel_20up",
+     "name": "20인치 이상 휠"
+    },
+    {
+     "key": "acoustic_glass",
+     "name": "이중접합 차음유리"
+    },
+    {
+     "key": "rear_wiper",
+     "name": "뒷유리 와이퍼"
+    },
+    {
+     "key": "digital_mirror",
+     "name": "디지털 사이드미러"
+    }
+   ]
+  },
+  {
+   "name": "안전",
+   "items": [
+    {
+     "key": "aeb",
+     "name": "전방 충돌방지"
+    },
+    {
+     "key": "airbag_plus",
+     "name": "7개 이상 에어백"
+    },
+    {
+     "key": "rear_camera",
+     "name": "후방 카메라"
+    },
+    {
+     "key": "surround_view",
+     "name": "서라운드 뷰"
+    },
+    {
+     "key": "parking_sensor",
+     "name": "주차 거리 경고"
+    },
+    {
+     "key": "digital_rvm",
+     "name": "디지털 룸미러"
+    },
+    {
+     "key": "rain_sensor",
+     "name": "빗물감지 와이퍼"
+    },
+    {
+     "key": "ecm_mirror",
+     "name": "눈부심 방지 룸미러"
+    },
+    {
+     "key": "blind_spot",
+     "name": "사각지대 감지"
+    }
+   ]
+  },
+  {
+   "name": "주행 보조",
+   "items": [
+    {
+     "key": "acc",
+     "name": "스마트 크루즈"
+    },
+    {
+     "key": "lka",
+     "name": "차로 유지 보조"
+    },
+    {
+     "key": "lane_change",
+     "name": "차로 변경 보조"
+    },
+    {
+     "key": "hands_on",
+     "name": "스티어링 그립감지"
+    },
+    {
+     "key": "park_assist",
+     "name": "주차 보조"
+    },
+    {
+     "key": "remote_park",
+     "name": "원격 주차"
+    },
+    {
+     "key": "hud",
+     "name": "헤드업 디스플레이"
+    },
+    {
+     "key": "adaptive_susp",
+     "name": "전자제어 서스펜션"
+    }
+   ]
+  },
+  {
+   "name": "편의",
+   "items": [
+    {
+     "key": "zone3_ac",
+     "name": "3존 자동에어컨"
+    },
+    {
+     "key": "heated_wheel",
+     "name": "열선 스티어링"
+    },
+    {
+     "key": "digital_key",
+     "name": "디지털 키"
+    },
+    {
+     "key": "hipass",
+     "name": "하이패스"
+    },
+    {
+     "key": "wireless_charger",
+     "name": "휴대폰 무선충전"
+    },
+    {
+     "key": "ambient",
+     "name": "앰비언트 라이트"
+    },
+    {
+     "key": "air_filter",
+     "name": "초미세먼지 필터"
+    }
+   ]
+  },
+  {
+   "name": "시트",
+   "items": [
+    {
+     "key": "leather",
+     "name": "천연가죽 시트"
+    },
+    {
+     "key": "power_driver",
+     "name": "운전석 전동시트"
+    },
+    {
+     "key": "power_passenger",
+     "name": "동승석 전동시트"
+    },
+    {
+     "key": "memory_seat",
+     "name": "메모리 시트"
+    },
+    {
+     "key": "heated_front",
+     "name": "앞좌석 열선시트"
+    },
+    {
+     "key": "vent_front",
+     "name": "앞좌석 통풍시트"
+    },
+    {
+     "key": "heated_rear",
+     "name": "뒷좌석 열선시트"
+    },
+    {
+     "key": "massage",
+     "name": "마사지 시트"
+    },
+    {
+     "key": "relax_seat",
+     "name": "릴렉션 시트"
+    },
+    {
+     "key": "rear_power",
+     "name": "뒷좌석 전동조절"
+    },
+    {
+     "key": "sport_seat",
+     "name": "스포츠 시트"
+    }
+   ]
+  },
+  {
+   "name": "인포테인먼트·충전",
+   "items": [
+    {
+     "key": "navi",
+     "name": "내장 내비게이션"
+    },
+    {
+     "key": "premium_audio",
+     "name": "프리미엄 오디오"
+    },
+    {
+     "key": "rear_display",
+     "name": "뒷좌석 화면"
+    },
+    {
+     "key": "ota",
+     "name": "무선 업데이트"
+    },
+    {
+     "key": "built_in_cam",
+     "name": "빌트인 캠"
+    },
+    {
+     "key": "v2l",
+     "name": "V2L 외부전원"
+    },
+    {
+     "key": "heat_pump",
+     "name": "히트펌프"
+    }
+   ]
+  }
+ ],
+ "models": {
+  "tesla-model-y-juniper": {
+   "standard": [
+    "glass_roof",
+    "heated_front",
+    "heated_rear",
+    "heated_wheel",
+    "power_driver",
+    "power_passenger",
+    "wireless_charger",
+    "air_filter",
+    "heat_pump",
+    "ecm_mirror",
+    "airbag_plus",
+    "aeb",
+    "blind_spot",
+    "lka",
+    "acc",
+    "rear_camera",
+    "led_head",
+    "wheel_19",
+    "navi",
+    "vent_front",
+    "ambient",
+    "rear_display",
+    "rear_power",
+    "acoustic_glass"
+   ],
+   "optional": []
+  },
+  "tesla-model-y-lr": {
+   "standard": [
+    "glass_roof",
+    "heated_front",
+    "heated_rear",
+    "heated_wheel",
+    "power_driver",
+    "power_passenger",
+    "wireless_charger",
+    "air_filter",
+    "heat_pump",
+    "ecm_mirror",
+    "airbag_plus",
+    "aeb",
+    "blind_spot",
+    "lka",
+    "acc",
+    "rear_camera",
+    "led_head",
+    "wheel_19",
+    "navi"
+   ],
+   "optional": []
+  },
+  "tesla-model-y-rwd": {
+   "standard": [
+    "glass_roof",
+    "heated_front",
+    "heated_rear",
+    "heated_wheel",
+    "power_driver",
+    "power_passenger",
+    "wireless_charger",
+    "air_filter",
+    "heat_pump",
+    "ecm_mirror",
+    "airbag_plus",
+    "aeb",
+    "blind_spot",
+    "lka",
+    "acc",
+    "rear_camera",
+    "led_head",
+    "wheel_19",
+    "navi"
+   ],
+   "optional": []
+  },
+  "hyundai-ioniq-5": {
+   "standard": [
+    "navi",
+    "ota",
+    "rear_wiper",
+    "lka",
+    "acoustic_glass"
+   ],
+   "optional": [
+    "surround_view",
+    "power_passenger",
+    "heated_rear"
+   ]
+  },
+  "hyundai-ioniq-6": {
+   "standard": [
+    "aeb",
+    "acc",
+    "lka",
+    "v2l",
+    "heat_pump",
+    "ota",
+    "navi",
+    "rain_sensor",
+    "ecm_mirror"
+   ],
+   "optional": [
+    "hipass",
+    "digital_key",
+    "wireless_charger",
+    "power_driver",
+    "power_passenger",
+    "heated_rear",
+    "hud",
+    "park_assist",
+    "premium_audio",
+    "digital_mirror",
+    "sunroof",
+    "wheel_20up"
+   ]
+  },
+  "kia-ev6": {
+   "standard": [
+    "navi",
+    "ota",
+    "lka"
+   ],
+   "optional": []
+  },
+  "kia-ev9": {
+   "standard": [
+    "acc",
+    "lka",
+    "hands_on",
+    "acoustic_glass",
+    "airbag_plus",
+    "navi"
+   ],
+   "optional": [
+    "relax_seat",
+    "ambient",
+    "hud",
+    "remote_park"
+   ]
+  },
+  "bmw-i4": {
+   "standard": [
+    "led_head",
+    "acc",
+    "lka",
+    "aeb",
+    "park_assist",
+    "wheel_19",
+    "zone3_ac",
+    "sport_seat"
+   ],
+   "optional": [
+    "surround_view",
+    "adaptive_susp",
+    "premium_audio",
+    "heated_rear"
+   ]
+  },
+  "mercedes-eqe": {
+   "standard": [
+    "wheel_20up",
+    "matrix_led",
+    "led_head",
+    "navi",
+    "premium_audio",
+    "air_filter",
+    "ota",
+    "acc",
+    "lka",
+    "lane_change",
+    "hud",
+    "park_assist"
+   ],
+   "optional": []
+  },
+  "polestar-4": {
+   "standard": [
+    "acc",
+    "lka",
+    "lane_change",
+    "glass_roof",
+    "ambient",
+    "digital_rvm",
+    "heat_pump",
+    "airbag_plus"
+   ],
+   "optional": [
+    "premium_audio",
+    "hud",
+    "matrix_led",
+    "power_tailgate",
+    "zone3_ac",
+    "rear_power",
+    "leather",
+    "vent_front",
+    "massage",
+    "wheel_20up",
+    "ec_roof"
+   ]
+  }
+ }
+}

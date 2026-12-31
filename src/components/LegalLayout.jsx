@@ -13,7 +13,7 @@ import {
   IconInfo,
 } from './Icons.jsx'
 
-const DEFAULT_TITLE = 'EV:ON 이브이온 | 개인·사업자·법인 프리미엄 전기차 구독'
+const DEFAULT_TITLE = 'EV:ON 이브이온 | 전기차 구독'
 
 /** **굵게** 표시를 지원하는 인라인 텍스트 */
 function Inline({ text }) {
@@ -67,7 +67,7 @@ function Block({ block }) {
         <ol className="mt-3 space-y-2.5 text-[15px] leading-[1.8] text-ink-soft">
           {block.items.map((it, i) => (
             <li key={i} className="flex gap-3">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-[12px] font-bold text-brand tabular">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-[13px] font-bold text-brand tabular">
                 {i + 1}
               </span>
               <span className="min-w-0 pt-0.5">
@@ -79,7 +79,7 @@ function Block({ block }) {
       )
     case 'dl':
       return (
-        <dl className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-mist/40">
+        <dl className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-mist/40">
           {block.items.map((it, i) => (
             <div key={i} className="px-4 py-3 sm:grid sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4">
               <dt className="text-[13px] font-bold text-ink sm:text-sm">{it.term}</dt>
@@ -92,12 +92,12 @@ function Block({ block }) {
       )
     case 'table':
       return (
-        <div className="mt-3 max-w-full overflow-x-auto rounded-2xl border border-line">
+        <div className="mt-3 max-w-full overflow-x-auto rounded-lg border border-line">
           <table className="w-full min-w-[560px] border-collapse text-left text-[13.5px] leading-relaxed">
             <thead className="bg-mist">
               <tr>
                 {block.head.map((h) => (
-                  <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 text-xs font-bold text-ink">
+                  <th key={h} scope="col" className="whitespace-nowrap px-4 py-3 text-[13px] font-bold text-ink">
                     {h}
                   </th>
                 ))}
@@ -125,7 +125,7 @@ function Block({ block }) {
       )
     case 'note':
       return (
-        <div className="mt-4 rounded-2xl border border-brand/15 bg-brand-soft/60 p-4 text-[13.5px] leading-relaxed text-ink-soft">
+        <div className="mt-4 rounded-lg border border-brand/15 bg-brand-soft/60 p-4 text-[13.5px] leading-relaxed text-ink-soft">
           {block.title ? (
             <p className="mb-1 flex items-center gap-1.5 text-[13px] font-bold text-ink">
               <IconInfo className="h-4 w-4 shrink-0 text-brand" />
@@ -162,7 +162,7 @@ function TocList({ doc, active, prefix, onNavigate }) {
             >
               <span
                 className={cn(
-                  'w-11 shrink-0 text-[11px] font-bold tabular',
+                  'w-11 shrink-0 text-[13px] font-bold tabular',
                   isActive ? 'text-brand' : 'text-ink-mute',
                 )}
               >
@@ -239,8 +239,8 @@ export default function LegalLayout({ doc }) {
     <div data-testid="legal-page" data-doc={doc.key}>
       {/* 상단 헤더 */}
       <div className="border-b border-line bg-gradient-to-b from-brand-soft/70 via-mist to-white">
-        <div className="mx-auto max-w-[1200px] px-4 pb-8 pt-5 sm:px-6 sm:pb-10 sm:pt-7">
-          <nav aria-label="현재 위치" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-mute">
+        <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-5 sm:px-6 sm:pb-10 sm:pt-7">
+          <nav aria-label="현재 위치" className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-mute">
             <Link to="/" className="hover:text-brand">
               홈
             </Link>
@@ -255,7 +255,7 @@ export default function LegalLayout({ doc }) {
               type="button"
               onClick={goBack}
               data-testid="legal-back-top"
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition hover:border-ink/20 hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition-colors hover:border-ink/20 hover:text-ink"
             >
               <IconChevronLeft className="h-4 w-4" />
               뒤로 가기
@@ -263,23 +263,23 @@ export default function LegalLayout({ doc }) {
             <Link
               to="/"
               data-testid="legal-home-top"
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition hover:border-ink/20 hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition-colors hover:border-ink/20 hover:text-ink"
             >
               홈으로
               <IconArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <p className="mt-6 text-[11px] font-bold text-brand">{doc.kicker}</p>
+          <p className="mt-6 text-[13px] font-bold text-brand">{doc.kicker}</p>
           <h1
-            className="mt-1.5 text-[30px] font-extrabold leading-tight tracking-tight sm:text-[40px]"
+            className="mt-1.5 text-[30px] font-bold leading-tight sm:text-[40px]"
             data-testid="legal-title"
           >
             {doc.title}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[15px]">{doc.description}</p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-ink-soft ring-1 ring-line">
               시행일
               <span className="text-ink" data-testid="legal-effective-date">
@@ -298,7 +298,7 @@ export default function LegalLayout({ doc }) {
           </div>
 
           <div
-            className="mt-5 flex items-start gap-2.5 rounded-2xl border border-amber/40 bg-amber/10 p-4 text-[13px] leading-relaxed text-ink-soft"
+            className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber/40 bg-amber/10 p-4 text-[13px] leading-relaxed text-ink-soft"
             data-testid="legal-prototype-notice"
           >
             <IconInfo className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" />
@@ -333,21 +333,21 @@ export default function LegalLayout({ doc }) {
       </div>
 
       {/* 본문 */}
-      <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10">
         <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-10">
           <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
             {/* 모바일 목차 */}
             <details
               ref={detailsRef}
               data-testid="toc-mobile-details"
-              className="group rounded-2xl border border-line bg-white shadow-card lg:hidden"
+              className="group rounded-lg border border-line bg-white lg:hidden"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3.5 text-sm font-bold [&::-webkit-details-marker]:hidden">
                 <span className="inline-flex items-center gap-2">
                   <span className="text-brand">목차</span>
-                  <span className="text-xs font-medium text-ink-mute">{doc.sections.length}개 항목</span>
+                  <span className="text-[13px] font-medium text-ink-mute">{doc.sections.length}개 항목</span>
                 </span>
-                <IconChevronDown className="h-4 w-4 text-ink-mute transition group-open:rotate-180" />
+                <IconChevronDown className="h-4 w-4 text-ink-mute transition-colors group-open:rotate-180" />
               </summary>
               <div className="border-t border-line px-2 py-2">
                 <TocList doc={doc} active={active} prefix="toc-mobile" onNavigate={closeMobileToc} />
@@ -355,8 +355,8 @@ export default function LegalLayout({ doc }) {
             </details>
 
             {/* 데스크톱 목차 */}
-            <nav aria-label="문서 목차" className="hidden rounded-2xl border border-line bg-white p-3 shadow-card lg:block">
-              <p className="px-3 pb-2 pt-1.5 text-xs font-bold text-ink-mute">
+            <nav aria-label="문서 목차" className="hidden rounded-lg border border-line bg-white p-3 lg:block">
+              <p className="px-3 pb-2 pt-1.5 text-[13px] font-bold text-ink-mute">
                 목차 <span className="font-medium">· {doc.sections.length}개 항목</span>
               </p>
               <TocList doc={doc} active={active} prefix="toc-desktop" />
@@ -364,7 +364,7 @@ export default function LegalLayout({ doc }) {
           </aside>
 
           <div className="min-w-0">
-            <article className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-8 lg:p-10" data-testid="legal-article">
+            <article className="rounded-xl border border-line bg-white p-5 sm:p-8 lg:p-10" data-testid="legal-article">
               {doc.intro?.length ? (
                 <div className="space-y-3">
                   {doc.intro.map((p, i) => (
@@ -387,9 +387,9 @@ export default function LegalLayout({ doc }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       {sec.no ? (
-                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand tabular">{sec.no}</p>
+                        <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-brand tabular">{sec.no}</p>
                       ) : null}
-                      <h2 className="mt-1 text-[19px] font-extrabold leading-snug tracking-tight sm:text-[21px]">
+                      <h2 className="mt-1 text-[19px] font-bold leading-snug sm:text-[21px]">
                         {sec.title}
                       </h2>
                     </div>
@@ -397,7 +397,7 @@ export default function LegalLayout({ doc }) {
                       to={`${doc.path}#${sec.id}`}
                       replace
                       aria-label={`${sec.title} 위치 링크`}
-                      className="mt-0.5 rounded-lg px-2 py-1 text-sm font-bold text-ink-mute/60 transition hover:bg-mist hover:text-brand"
+                      className="mt-0.5 rounded-lg px-2 py-1 text-sm font-bold text-ink-mute/60 transition-colors hover:bg-mist hover:text-brand"
                     >
                       #
                     </Link>
@@ -418,12 +418,12 @@ export default function LegalLayout({ doc }) {
                   key={d.key}
                   to={d.path}
                   data-testid={`legal-other-${d.key}`}
-                  className="group rounded-2xl border border-line bg-white p-4 shadow-card transition hover:border-brand/30 hover:shadow-float"
+                  className="group rounded-lg border border-line bg-white p-4 transition-colors hover:border-brand/30 hover:shadow-float"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-brand">{d.kicker}</p>
-                  <p className="mt-1 flex items-center justify-between gap-2 text-[15px] font-extrabold">
+                  <p className="text-[13px] font-bold uppercase tracking-widest text-brand">{d.kicker}</p>
+                  <p className="mt-1 flex items-center justify-between gap-2 text-[15px] font-bold">
                     {d.title}
-                    <IconArrowRight className="h-4 w-4 shrink-0 text-ink-mute transition group-hover:translate-x-0.5 group-hover:text-brand" />
+                    <IconArrowRight className="h-4 w-4 shrink-0 text-ink-mute transition-colors group-hover:translate-x-0.5 group-hover:text-brand" />
                   </p>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-ink-mute">{d.short}</p>
                 </Link>
@@ -431,9 +431,9 @@ export default function LegalLayout({ doc }) {
             </div>
 
             {/* 고객센터 · 홈 이동 */}
-            <div className="mt-6 rounded-3xl bg-obsidian p-6 text-white ring-1 ring-titanium/50 sm:p-7">
-              <p className="text-[11px] font-bold text-brand-bright">EV:ON 고객센터</p>
-              <h2 className="mt-1.5 text-lg font-extrabold tracking-tight">문서 내용이 궁금하신가요?</h2>
+            <div className="mt-6 rounded-xl bg-obsidian p-6 text-white sm:p-7">
+              <p className="text-[13px] font-bold text-brand-bright">EV:ON 고객센터</p>
+              <h2 className="mt-1.5 text-lg font-bold">문서 내용이 궁금하신가요?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-white/60">
                 상단의 문의 버튼으로 남겨 주시면 전용 매니저가 안내해 드립니다. {doc.title}에 관한 문의도 환영합니다.
               </p>
@@ -449,14 +449,14 @@ export default function LegalLayout({ doc }) {
                 </span>
                 <span className="text-white/65">{companyEmail}</span>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-white/40">
+              <p className="mt-4 text-[13px] leading-relaxed text-white/40">
                 운영 주체: {LEGAL_META.operator} · {LEGAL_META.operatorNote} · 사업자등록번호: {LEGAL_META.bizNumber}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Link
                   to="/"
                   data-testid="legal-home-bottom"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-white ring-1 ring-brand-bright/40 transition hover:bg-brand-dark"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-white ring-1 ring-brand-bright/40 transition-colors hover:bg-brand-dark"
                 >
                   홈으로 돌아가기
                   <IconArrowRight className="h-4 w-4" />
@@ -465,7 +465,7 @@ export default function LegalLayout({ doc }) {
                   type="button"
                   onClick={goBack}
                   data-testid="legal-back-bottom"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/15 transition hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/15 transition-colors hover:bg-white/20"
                 >
                   <IconChevronLeft className="h-4 w-4" />
                   뒤로 가기

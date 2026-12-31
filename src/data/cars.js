@@ -1,5 +1,5 @@
-// EV:ON 1차 프로토타입 — 차량 카탈로그 데이터
-// 차량 사진은 모두 실차 사진(Wikimedia Commons, CC BY-SA 4.0)이며 출처는 각 차량의 imageCredit과 CREDITS.md에 적습니다.
+// EV:ON 차량 목록과 화면 문구
+// 차량 사진은 모두 실차 사진(Wikimedia Commons)이며 출처는 CREDITS.md에 적습니다. 사이트의 "사진과 영상 출처" 화면이 그 파일을 읽습니다.
 // 주행 영상(public/videos)은 AI로 제작한 예시입니다. 실제 촬영 영상이 생기면 같은 파일명으로 교체합니다.
 //
 // 화면에 표시되는 월 구독료(monthly, 만원)는 모두 부가세 포함 금액이며, 보험료는 고객 직접 가입(별도)입니다.
@@ -13,8 +13,6 @@ import CAR_DATA from './cars.json' with { type: 'json' }
 export const COMPANY = {
   brand: 'EV:ON',
   brandKo: '이브이온',
-  tagline: '개인·개인사업자·법인을 위한 100% 전기차 구독',
-  brandNote: 'EV:ON — 개인·개인사업자·법인 100% 전기차 구독',
   // 실제 번호·메일이 개통되면 문자열로 채웁니다. null이면 화면에 '준비 중'으로 표시됩니다.
   phone: null,
   email: null,
@@ -27,9 +25,7 @@ export const thumbOf = (src) => src.replace(/\.webp$/, '-thumb.webp')
 // 차량 데이터는 cars.json에 있습니다. 이 파일은 관리 프로그램(evon-admin)이 만들므로 직접 수정하지 마세요.
 export const CARS = CAR_DATA
 
-export const HERO_IDS = ['tesla-model-y-juniper', 'tesla-model-y-rwd', 'tesla-model-y-lr']
-
-// 전 차종 주행 영상 (4~5초 · 16:9 · H.264 — 주니퍼는 720p 원본, 나머지는 1080p 48fps)
+// 주행 영상이 있는 차. 없는 차는 대표 사진을 보여 줍니다. (4~5초 · 16:9 · H.264 — 주니퍼는 720p 원본, 나머지는 1080p 48fps)
 // - AI로 제작한 예시. 주니퍼는 실차 사진(Dllu)을 바탕으로 만들고 도로 주행 장면만 사용
 // - 일반 웹(dist에 .mp4 존재): HEAD 요청이 200이면 <video>로 .mp4 고화질 재생
 // - 미니앱(.mp4 업로드 불가): 같은 경로의 .gif(600px · 128색 · 10fps)로 자동 대체
@@ -42,168 +38,27 @@ export const CAR_VIDEOS = {
 // 영상이 준비되기 전에 보이는 화면 — 각 영상의 첫 장면이라 재생이 시작돼도 화면이 튀지 않습니다.
 export const videoPoster = (src) => src.replace('./videos/', './images/').replace(/\.mp4$/, '-poster.webp')
 
-// 히어로 슬라이드 배경 주행 영상 (대표 전기차 3종 — CAR_VIDEOS에서 참조)
-export const HERO_VIDEOS = {
-  'tesla-model-y-juniper': CAR_VIDEOS['tesla-model-y-juniper'],
-  'tesla-model-y-rwd': CAR_VIDEOS['tesla-model-y-rwd'],
-  'tesla-model-y-lr': CAR_VIDEOS['tesla-model-y-lr'],
-}
-
-// 월 구독료는 CARS에서 읽어 문구에 넣습니다. 해당 차량이 없으면 금액 문구는 null이 됩니다.
-const monthlyWon = (id) => {
-  const monthly = CARS.find((car) => car.id === id)?.monthly
-  return monthly == null ? null : `월 ${monthly}만 원`
-}
-
-export const HERO_COPY = {
-  'tesla-model-y-juniper': {
-    kicker: '2025년형 · 새로 입고',
-    headline: ['지금 바로 출고되는', 'Model Y 주니퍼'],
-    sub: '100% 전기차 구독. 연간 주행거리에 맞춘 요금·전용 매니저 탁송·보증금 1개월. 개인·개인사업자·법인 모두 같은 조건으로 이용할 수 있습니다.',
-  },
-  'tesla-model-y-rwd': {
-    kicker: '2023년형 · 가장 낮은 월 구독료',
-    headline: [monthlyWon('tesla-model-y-rwd') ? `${monthlyWon('tesla-model-y-rwd')}으로 시작하는` : '합리적인 가격으로 시작하는', 'Model Y RWD'],
-    sub: '자동차세·정비·소모품까지 한 계약으로. 3개월 이후에는 위약금 없이 반납하거나 다른 Model Y로 바꿀 수 있어 첫 전기차로 부담이 적습니다.',
-  },
-  'tesla-model-y-lr': {
-    kicker: `2024년형${monthlyWon('tesla-model-y-lr') ? ` · ${monthlyWon('tesla-model-y-lr')}` : ''}`,
-    headline: ['온 가족이 편하게 타는', 'Model Y 롱레인지'],
-    sub: '보증금 1개월·수도권 무료 탁송. 국내 인증 기준 1회 충전 468km(19인치 휠) 전기 SUV로, 가족 나들이부터 사업자·법인 세금계산서 발행까지 함께 안내합니다.',
-  },
-}
-
-export const BRAND_KO = {
-  Tesla: '테슬라',
-}
-
+// 월 구독료 구간 (만원)
 export const PRICE_RANGES = [
-  { key: 'all', label: '전체', min: 0, max: Infinity },
   { key: 'under100', label: '100만 원 미만', min: 0, max: 100 },
-  { key: '100to110', label: '100~110만 원', min: 100, max: 110 },
-  { key: 'over110', label: '110만 원 이상', min: 110, max: Infinity },
-]
-
-export const CATEGORY_CHIPS = [
-  { key: 'all', label: '전체' },
-  { key: 'new', label: '새로 입고' },
+  { key: '100to120', label: '100~120만 원', min: 100, max: 120 },
+  { key: '120to150', label: '120~150만 원', min: 120, max: 150 },
+  { key: 'over150', label: '150만 원 이상', min: 150, max: Infinity },
 ]
 
 export const SORT_OPTIONS = [
   { key: 'recommend', label: '추천순' },
   { key: 'price-asc', label: '낮은 가격순' },
   { key: 'price-desc', label: '높은 가격순' },
-  { key: 'km-asc', label: '짧은 주행거리순' },
-]
-
-// 이용 예시 — 실제 고객 후기가 아니라 상황별 이용 방법을 보여주는 가상의 예시입니다.
-// 정식 오픈 후 동의를 받은 실제 후기가 쌓이면 교체합니다. (별점·만족도·재계약률 같은 수치는 넣지 않습니다)
-export const USE_CASES = [
-  {
-    id: 'r1',
-    badge: '법인',
-    who: '지방 출장이 잦은 건축설계 회사',
-    car: 'Tesla Model Y 주니퍼',
-    term: '12개월',
-    mileage: '연 3만km',
-    headline: '많이 타는 만큼 미리 맞춰 계약합니다',
-    need: '전국 현장을 다녀 주행거리가 깁니다. 매달 나가는 차량 비용을 미리 알고 싶습니다.',
-    fit: '연 3만km로 약정하면 그 거리 안에서는 월 구독료가 일정합니다. 세금계산서도 매월 발행됩니다.',
-    tags: ['연 3만km 약정', '세금계산서'],
-  },
-  {
-    id: 'r2',
-    badge: '개인',
-    who: '첫 전기차를 고민하는 직장인',
-    car: 'Tesla Model Y RWD',
-    term: '3개월',
-    mileage: '연 2만km',
-    headline: '사기 전에 3개월 먼저 타볼 수 있습니다',
-    need: '전기차가 생활에 맞을지, 충전이 불편하지 않을지 직접 겪어보고 결정하고 싶습니다.',
-    fit: '3개월을 채우면 위약금 없이 반납하거나 다른 차로 바꿀 수 있습니다.',
-    tags: ['3개월부터', '위약금 없는 반납'],
-  },
-  {
-    id: 'r3',
-    badge: '개인사업자',
-    who: '일감 변동이 큰 디자인 스튜디오',
-    car: 'Tesla Model Y RWD',
-    term: '6개월',
-    mileage: '연 2만km',
-    headline: '긴 약정 없이 필요한 만큼만 씁니다',
-    need: '3~4년짜리 장기렌트 약정과 큰 초기 비용이 부담스럽습니다.',
-    fit: '보증금은 1개월분입니다. 6개월을 골라도 3개월이 지나면 언제든 반납할 수 있습니다.',
-    tags: ['보증금 1개월분', '짧은 약정'],
-  },
-  {
-    id: 'r4',
-    badge: '개인',
-    who: '왕복 140km를 출퇴근하는 직장인',
-    car: 'Tesla Model Y 롱레인지',
-    term: '12개월',
-    mileage: '연 4만km',
-    headline: '장거리 출퇴근에 맞춰 약정 거리를 늘립니다',
-    need: '출퇴근만으로 월 3,000km에 가깝습니다. 유류비와 소모품 비용이 계속 늘어납니다.',
-    fit: '연 4만km로 약정하면 출퇴근 거리를 담을 수 있습니다. 자동차세·정기점검·소모품은 구독료에 들어 있고, 충전비와 보험료는 따로 냅니다.',
-    tags: ['장거리 출퇴근', '정비 포함'],
-  },
-  {
-    id: 'r5',
-    badge: '개인사업자',
-    who: '바쁜 시기에만 차가 필요한 전문직',
-    car: 'Tesla Model Y 롱레인지',
-    term: '3개월',
-    mileage: '연 2만km',
-    headline: '필요한 시기에 맞춰 차를 바꿉니다',
-    need: '외부 미팅이 몰리는 시기에만 차가 필요하고, 한 차를 오래 유지할 이유가 없습니다.',
-    fit: '3개월 이후에는 다른 전기차로 바꾸거나 반납할 수 있어 일정에 맞춰 쓸 수 있습니다.',
-    tags: ['3개월 후 교체', '비즈니스 미팅'],
-  },
-  {
-    id: 'r6',
-    badge: '가족',
-    who: '아이 둘을 키우는 4인 가족',
-    car: 'Tesla Model Y 주니퍼',
-    term: '6개월',
-    mileage: '연 2.5만km',
-    headline: '가족 차가 필요한 기간만 이용합니다',
-    need: '넉넉한 SUV가 필요하지만 바로 구매하기는 부담스럽습니다.',
-    fit: '5인승 전기 SUV를 6개월만 이용하고, 끝나는 달에 맞춰 반납을 예약하면 됩니다.',
-    tags: ['가족용 SUV', '기간 선택'],
-  },
+  { key: 'km-asc', label: '적게 탄 순' },
+  { key: 'range-desc', label: '충전 거리 긴 순' },
 ]
 
 export const PROCESS_STEPS = [
-  {
-    step: '01',
-    title: '차량 · 기간 선택',
-    desc: '원하는 차량과 이용 기간(3~36개월)을 고르고 온라인 신청서를 남깁니다.',
-  },
-  {
-    step: '02',
-    title: '전용 매니저 배정',
-    desc: '영업일 1일 내 전용 매니저가 배정되어 요금·결제 방법·제출 서류를 한 번에 안내합니다.',
-  },
-  {
-    step: '03',
-    title: '계약 · 결제',
-    desc: '전자계약 서명 후 보증금(1개월분)과 첫 달 구독료를 결제합니다. 사업자·법인은 세금계산서를 발행해 드립니다.',
-  },
-  {
-    step: '04',
-    title: '차량 준비 · 점검표',
-    desc: '세차·점검을 마친 차량의 실차 상태 점검표를 공유하고 보험 가입을 안내합니다.',
-  },
-  {
-    step: '05',
-    title: '전용 매니저 탁송',
-    desc: '수도권은 원하는 날짜에 무료 탁송. 인수 시 차량 상태를 함께 확인합니다.',
-  },
-  {
-    step: '06',
-    title: '반납 · 교체',
-    desc: '3개월 이후에는 위약금 없이 언제든 반납하거나 다른 차량으로 교체할 수 있습니다.',
-  },
+  { title: '차 고르기', desc: '차와 1년 주행거리를 고르고 신청서를 남깁니다. 결제는 아직 하지 않습니다.' },
+  { title: '상담과 계약', desc: '영업일 하루 안에 매니저가 연락해 서류와 보험 가입을 안내합니다. 전자계약 후 보증금과 첫 달 구독료를 냅니다.' },
+  { title: '차 받기', desc: '원하는 날짜에 차를 가져다드립니다. 받을 때 차량 상태를 함께 확인합니다.' },
+  { title: '반납하거나 바꾸기', desc: '3개월이 지나면 위약금 없이 반납하거나 다른 차로 바꿀 수 있습니다.' },
 ]
 
 export const FAQS = [
@@ -213,7 +68,7 @@ export const FAQS = [
   },
   {
     q: 'EV:ON 차량은 모두 전기차인가요?',
-    a: `네. EV:ON은 100% 전기차 구독 서비스입니다. 테슬라 Model Y ${CARS.length}대만 운영하며, 내연기관·하이브리드 차량은 취급하지 않습니다.`,
+    a: '네. 전기차만 운영하며 내연기관과 하이브리드 차량은 취급하지 않습니다.',
   },
   {
     q: '사업자·법인 세금계산서 발행과 비용처리가 되나요?',
@@ -268,11 +123,11 @@ export const DETAIL_FAQS = [
   },
   {
     q: '이 차량은 언제 받을 수 있나요?',
-    a: '결제 완료 후 영업일 기준 3~7일 내에 원하는 날짜로 배송됩니다. 상세 페이지 하단에 표시된 배송 시작일부터 지정할 수 있으며, 배송 날짜는 신청서에서 변경할 수 있습니다.',
+    a: '결제 완료 후 영업일 기준 3~7일 내에 원하는 날짜로 배송됩니다. 신청서에서 원하는 날짜를 고를 수 있습니다.',
   },
   {
     q: '표시된 사진과 실제 차량이 같나요?',
-    a: '차량 사진은 모두 같은 모델의 실차 사진이지만, 구독하실 바로 그 차량의 사진은 아닙니다. 첫 화면과 차량 카드의 주행 영상은 AI로 제작한 예시이며 색상 등이 다를 수 있습니다. 실제 차량의 연식 · 주행거리 · 색상 · 옵션은 상담 시 확정되며, 계약 전 해당 차량의 사진과 상태 점검표를 제공합니다.',
+    a: '사진과 영상은 같은 모델의 참고용이라 실제 차량과 다를 수 있습니다. 계약 전에 받으실 차량의 사진과 상태 점검표를 따로 보내 드립니다.',
   },
   {
     q: '약정한 거리보다 많이 타면 어떻게 되나요?',
@@ -286,14 +141,4 @@ export const DETAIL_FAQS = [
     q: '운전자 연령 조건이나 보험 조건이 있나요?',
     a: '종합보험(자차 · 대인 · 대물 · 자손)은 고객님이 직접 가입하시며, 월 구독료에 보험료는 포함되지 않습니다. 운전자는 만 26세 이상이어야 하며, 자기부담금은 30만 원 기준입니다(보험사에 따라 다를 수 있습니다).',
   },
-]
-
-export const COST_ROWS = [
-  { item: '자동차세', direct: '연 40만 원대', note: '차량별 상이', included: true },
-  { item: '정기점검', direct: '연 20~30만 원', note: '주행거리별 1~2회', included: true },
-  { item: '소모품 교체', direct: '연 40~60만 원', note: '타이어 · 브레이크 · 와이퍼', included: true },
-  { item: '고장 수리', direct: '건당 30만 원~', note: '보증 기간 이후', included: true },
-  { item: '정비 공임', direct: '별도 부담', note: '정비소 공임표 기준', included: true },
-  { item: '보험료', direct: '연 120~200만 원', note: '고객 직접 가입(별도) · 운전자 이력에 따라 상이', included: false },
-  { item: '배송비', direct: '별도 부담', note: '지역별 상이', included: true },
 ]
