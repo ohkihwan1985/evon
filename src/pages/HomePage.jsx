@@ -4,7 +4,7 @@ import Catalog from '../components/Catalog.jsx'
 import Reviews from '../components/Reviews.jsx'
 import ProcessSteps from '../components/ProcessSteps.jsx'
 import FaqAccordion from '../components/FaqAccordion.jsx'
-import { FAQS, IMG } from '../data/cars.js'
+import { CARS, FAQS, IMG } from '../data/cars.js'
 import { IconArrowRight } from '../components/Icons.jsx'
 
 export default function HomePage() {
@@ -65,7 +65,7 @@ export default function HomePage() {
                     차량 둘러보기
                     <IconArrowRight className="h-5 w-5" />
                   </button>
-                  <span className="text-xs text-white/45">테슬라 Model Y 3대 · 수도권 무료 탁송</span>
+                  <span className="text-xs text-white/45">테슬라 Model Y {CARS.length}대 · 수도권 무료 탁송</span>
                 </div>
               </div>
               <div className="relative min-h-[190px] lg:col-span-5">

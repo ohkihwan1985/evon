@@ -84,7 +84,7 @@ export default function Catalog() {
           <div>
             <p className="text-xs font-bold text-brand">100% 전기차</p>
             <h2 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              지금 구독 가능한 Model Y 3대
+              지금 구독 가능한 Model Y {CARS.length}대
             </h2>
             <p className="mt-2 text-sm text-ink-soft sm:text-[15px]">
               테슬라 Model Y만 운영합니다. 요금은 연 2만km 기준, 부가세 포함 월 구독료이며 개인·개인사업자·법인 모두 같은 조건입니다.

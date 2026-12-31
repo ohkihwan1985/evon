@@ -1,9 +1,10 @@
 import { cn } from '../lib/format.js'
+import { CARS } from '../data/cars.js'
 import { BASE_ANNUAL_KM, PLAN_RANGE_LABEL } from '../data/mileage.js'
 
 // 개인·개인사업자·법인 모두에게 동일한 기준을 숫자로 먼저 보여주는 영역.
 const ITEMS = [
-  { stat: '3', unit: '대', title: '모두 100% 전기차', desc: '테슬라 Model Y 전용' },
+  { stat: String(CARS.length), unit: '대', title: '모두 100% 전기차', desc: '테슬라 Model Y 전용' },
   { stat: String(BASE_ANNUAL_KM / 10000), unit: '만km', title: '연간 기준 주행거리', desc: `${PLAN_RANGE_LABEL} 중 선택 · 거리에 따라 요금 변동` },
   { stat: '1', unit: '개월', title: '보증금', desc: '월 구독료 1개월분 · 반납 후 정산해 환급' },
   { stat: '3', unit: '개월', title: '이후 자유 반납 · 교체', desc: '위약금 없이 다른 전기차로 교체' },

@@ -63,8 +63,9 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 - `ContactInfo` — 대표번호·이메일 표시. `COMPANY.phone`/`email`이 `null`이면 "준비 중"으로 표시
 - `Header`, `Footer`(약관·정책 링크 + 운영 주체 표기)
 
-## 데이터 (`src/data/cars.js`)
+## 데이터 (`src/data/cars.json`, `src/data/cars.js`)
 
+- 차량 목록은 `cars.json`에 있고 별도의 관리 프로그램이 저장합니다. 직접 고치지 마세요. 문구·FAQ·영상 연결은 `cars.js`에 있습니다
 - 차량 3대 — **테슬라 Model Y 전용 라인업**: Model Y 주니퍼 RWD 119만 · Model Y 롱레인지(2024) 109만 · Model Y RWD 99만 (월 99~119만 원 **부가세 포함**, 내연기관·하이브리드 없음)
 - 공통 조건: 연 2만km 기준(약정 거리별 요금) · 3개월 이후 자유 반납 · 보증금 1개월분 · 수도권 무료 배송 · 보험은 고객 직접 가입(별도)
 - 이용 예시(`USE_CASES`): 개인·가족·개인사업자·법인 상황별 가상 예시 6건

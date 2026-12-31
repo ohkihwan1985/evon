@@ -8,6 +8,7 @@
 // range: 국내 인증 1회 충전 주행거리(km, 상온). 출처와 기준은 README의 "국내 인증 주행거리" 참고.
 
 import { BASE_LABEL, EXCESS_PER_KM, PLAN_RANGE_LABEL } from './mileage.js'
+import CAR_DATA from './cars.json' with { type: 'json' }
 
 export const COMPANY = {
   brand: 'EV:ON',
@@ -23,117 +24,8 @@ export const COMPANY = {
 export const IMG = (name) => `./images/${name}.webp`
 export const thumbOf = (src) => src.replace(/\.webp$/, '-thumb.webp')
 
-// 상세 페이지 사진 묶음: [사진, 설명] 목록 → images / captions
-const photos = (...list) => ({ images: list.map(([src]) => src), captions: list.map(([, caption]) => caption) })
-
-export const CARS = [
-  {
-    id: 'tesla-model-y-juniper',
-    brand: 'Tesla',
-    brandKo: '테슬라',
-    model: 'Model Y 주니퍼 RWD',
-    shortName: 'Model Y 주니퍼',
-    category: 'SUV',
-    fuel: 'EV',
-    year: 2025,
-    km: 6200,
-    monthly: 119,
-    isNew: true,
-    recommended: 1,
-    seats: 5,
-    color: '펄 화이트',
-    engine: '후륜구동 싱글모터',
-    range: 400,
-    tagline: '새로운 디자인으로 돌아온 전기 SUV.',
-    deliveryLeadDays: 3,
-    minDriverAge: 26,
-    ...photos(
-      [IMG('model-y-juniper-white-1'), '앞모습'],
-      [IMG('model-y-juniper-white-2'), '뒷모습'],
-      [IMG('model-y-juniper-white-3'), '앞쪽 가까이'],
-      [IMG('model-y-juniper-white-4'), '뒤쪽 가까이'],
-      [IMG('model-y-juniper-white-5'), '헤드램프'],
-      [IMG('model-y-juniper-white-6'), '리어램프'],
-      [IMG('model-y-juniper-white-7'), '앞바퀴'],
-      [IMG('model-y-juniper-white-8'), '뒷바퀴'],
-      [IMG('model-y-juniper-white-9'), '옆 창과 도어'],
-      [IMG('model-y-juniper-white-10'), '옆 창과 사이드미러'],
-    ),
-    imageCredit: '실차 사진: LuvsMG481, CC BY-SA 4.0, Wikimedia Commons',
-    imageNote: '사진은 모두 같은 차 한 대(펄 화이트 RWD)를 찍은 것입니다.',
-  },
-  {
-    id: 'tesla-model-y-lr',
-    brand: 'Tesla',
-    brandKo: '테슬라',
-    model: 'Model Y 롱레인지',
-    shortName: 'Model Y 롱레인지',
-    category: 'SUV',
-    fuel: 'EV',
-    year: 2024,
-    km: 21300,
-    monthly: 109,
-    isNew: false,
-    recommended: 2,
-    seats: 5,
-    color: '솔리드 블랙',
-    engine: '롱레인지 듀얼모터 AWD',
-    range: 468,
-    rangeNote: '19인치 휠 기준',
-    tagline: '검증된 전기 SUV의 정석. 합리적인 월 구독료.',
-    deliveryLeadDays: 5,
-    minDriverAge: 26,
-    ...photos(
-      [IMG('model-y-lr-black-1'), '앞모습'],
-      [IMG('model-y-lr-black-2'), '뒷모습'],
-      [IMG('model-y-lr-black-3'), '앞쪽 가까이'],
-      [IMG('model-y-lr-black-4'), '뒤쪽 가까이'],
-      [IMG('model-y-lr-black-5'), '헤드램프'],
-      [IMG('model-y-lr-black-6'), '리어램프'],
-      [IMG('model-y-lr-black-7'), '앞바퀴'],
-      [IMG('model-y-lr-black-8'), '뒷바퀴'],
-      [IMG('model-y-lr-black-9'), '사이드미러와 옆 창'],
-      [IMG('model-y-lr-black-10'), '옆 창과 도어'],
-    ),
-    imageCredit: '실차 사진: Damian B Oh, CC BY-SA 4.0, Wikimedia Commons',
-    imageNote: '사진은 모두 같은 차 한 대(블랙 듀얼모터, 19인치 휠)를 찍은 것으로, 연식은 다를 수 있습니다.',
-  },
-  {
-    id: 'tesla-model-y-rwd',
-    brand: 'Tesla',
-    brandKo: '테슬라',
-    model: 'Model Y RWD',
-    shortName: 'Model Y RWD',
-    category: 'SUV',
-    fuel: 'EV',
-    year: 2023,
-    km: 32400,
-    monthly: 99,
-    isNew: false,
-    recommended: 3,
-    seats: 5,
-    color: '미드나이트 실버',
-    engine: '후륜구동 싱글모터',
-    range: 350,
-    tagline: '월 99만 원부터 시작하는 전기 SUV. 부담 없이 전동화 첫걸음.',
-    deliveryLeadDays: 5,
-    minDriverAge: 26,
-    ...photos(
-      [IMG('model-y-rwd-silver-1'), '앞모습'],
-      [IMG('model-y-rwd-silver-2'), '뒷모습'],
-      [IMG('model-y-rwd-silver-3'), '앞쪽 가까이'],
-      [IMG('model-y-rwd-silver-4'), '뒤쪽 가까이'],
-      [IMG('model-y-rwd-silver-5'), '헤드램프'],
-      [IMG('model-y-rwd-silver-6'), '리어램프'],
-      [IMG('model-y-rwd-silver-7'), '앞바퀴'],
-      [IMG('model-y-rwd-silver-8'), '뒷바퀴'],
-      [IMG('model-y-rwd-silver-9'), '사이드미러와 옆 창'],
-      [IMG('model-y-rwd-silver-10'), '옆 창과 도어'],
-    ),
-    imageCredit: '실차 사진: Damian B Oh, CC BY-SA 4.0, Wikimedia Commons',
-    imageNote: '사진은 모두 같은 차 한 대(그레이, 20인치 휠)를 찍은 것으로, 연식은 다를 수 있습니다.',
-  },
-]
+// 차량 데이터는 cars.json에 있습니다. 이 파일은 관리 프로그램(evon-admin)이 만들므로 직접 수정하지 마세요.
+export const CARS = CAR_DATA
 
 export const HERO_IDS = ['tesla-model-y-juniper', 'tesla-model-y-rwd', 'tesla-model-y-lr']
 
@@ -157,6 +49,12 @@ export const HERO_VIDEOS = {
   'tesla-model-y-lr': CAR_VIDEOS['tesla-model-y-lr'],
 }
 
+// 월 구독료는 CARS에서 읽어 문구에 넣습니다. 해당 차량이 없으면 금액 문구는 null이 됩니다.
+const monthlyWon = (id) => {
+  const monthly = CARS.find((car) => car.id === id)?.monthly
+  return monthly == null ? null : `월 ${monthly}만 원`
+}
+
 export const HERO_COPY = {
   'tesla-model-y-juniper': {
     kicker: '2025년형 · 새로 입고',
@@ -165,11 +63,11 @@ export const HERO_COPY = {
   },
   'tesla-model-y-rwd': {
     kicker: '2023년형 · 가장 낮은 월 구독료',
-    headline: ['월 99만 원으로 시작하는', 'Model Y RWD'],
+    headline: [monthlyWon('tesla-model-y-rwd') ? `${monthlyWon('tesla-model-y-rwd')}으로 시작하는` : '합리적인 가격으로 시작하는', 'Model Y RWD'],
     sub: '자동차세·정비·소모품까지 한 계약으로. 3개월 이후에는 위약금 없이 반납하거나 다른 Model Y로 바꿀 수 있어 첫 전기차로 부담이 적습니다.',
   },
   'tesla-model-y-lr': {
-    kicker: '2024년형 · 월 109만 원',
+    kicker: `2024년형${monthlyWon('tesla-model-y-lr') ? ` · ${monthlyWon('tesla-model-y-lr')}` : ''}`,
     headline: ['온 가족이 편하게 타는', 'Model Y 롱레인지'],
     sub: '보증금 1개월·수도권 무료 탁송. 국내 인증 기준 1회 충전 468km(19인치 휠) 전기 SUV로, 가족 나들이부터 사업자·법인 세금계산서 발행까지 함께 안내합니다.',
   },
@@ -315,7 +213,7 @@ export const FAQS = [
   },
   {
     q: 'EV:ON 차량은 모두 전기차인가요?',
-    a: '네. EV:ON은 100% 전기차 구독 서비스입니다. 테슬라 Model Y 3대만 운영하며, 내연기관·하이브리드 차량은 취급하지 않습니다.',
+    a: `네. EV:ON은 100% 전기차 구독 서비스입니다. 테슬라 Model Y ${CARS.length}대만 운영하며, 내연기관·하이브리드 차량은 취급하지 않습니다.`,
   },
   {
     q: '사업자·법인 세금계산서 발행과 비용처리가 되나요?',

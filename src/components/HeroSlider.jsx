@@ -15,9 +15,18 @@ import {
   Wordmark,
 } from './Icons.jsx'
 
-const SLIDES = HERO_IDS.map((id) => ({
+const defaultCopy = (car) =>
+  car && {
+    kicker: `${car.year}년형 · 월 ${man(car.monthly)}`,
+    headline: ['지금 구독할 수 있는', car.shortName],
+    sub: car.tagline,
+  }
+
+// 대표 차량이 모두 사이트에서 내려가면 보이는 차량으로 대신 채웁니다.
+const heroIds = HERO_IDS.some((id) => CARS.some((c) => c.id === id)) ? HERO_IDS : CARS.slice(0, 3).map((c) => c.id)
+const SLIDES = heroIds.map((id) => ({
   car: CARS.find((c) => c.id === id),
-  copy: HERO_COPY[id],
+  copy: HERO_COPY[id] || defaultCopy(CARS.find((c) => c.id === id)),
   video: HERO_VIDEOS[id] || null,
 })).filter((s) => s.car)
 

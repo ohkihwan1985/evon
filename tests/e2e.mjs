@@ -48,7 +48,8 @@ function check(name, cond, detail = '') {
 
 // 정적 점검: 카탈로그 데이터가 참조하는 이미지 파일이 실제로 존재하는지
 const carsSrc = readFileSync(path.join(ROOT, 'src/data/cars.js'), 'utf8')
-const imgNames = [...carsSrc.matchAll(/IMG\('([^']+)'\)/g)].map((m) => m[1])
+const carsJson = readFileSync(path.join(ROOT, 'src/data/cars.json'), 'utf8')
+const imgNames = [...carsJson.matchAll(/"\.\/images\/([^"]+)\.webp"/g)].map((m) => m[1])
 const missingImgs = imgNames.filter((n) => !existsSync(path.join(ROOT, 'public/images', `${n}.webp`)))
 check(
   '정적: 카탈로그가 참조하는 이미지 파일 모두 존재',
