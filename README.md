@@ -50,6 +50,7 @@ E2E는 `CHROMIUM_PATH` → Playwright가 설치한 Chromium → PC에 설치된 
 
 - `HeroSlider` — 프로모션을 켠 차가 맨 앞, 그 뒤로 주행 영상이 있는 차. `prefers-reduced-motion`이면 사진으로 대체
 - `Catalog` — 검색, 브랜드·차종·월 구독료 조건, 바로 출고만 보기, 정렬. 조건은 주소창에 남습니다(규칙은 `src/lib/cars.js`)
+- `Quote` — 차와 연간 주행거리를 고르면 월 구독료 표시. 브랜드 로고는 `src/data/brand-logos.js`, 수입·국산 구분과 순서는 `src/lib/cars.js`
 - `CarCard`, `CarMedia` — 영상이 있는 차는 영상(미니앱은 gif), 없는 차는 대표 사진
 - `Options` — 차종 기본 옵션과 추가 옵션. 확인된 옵션만 보여 주고 없는 옵션은 적지 않습니다
 - `Terms` — 구독 조건 표(메인·상세 공통)

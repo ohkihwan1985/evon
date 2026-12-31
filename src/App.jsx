@@ -57,7 +57,7 @@ export default function App() {
       <Header onContact={openContact} />
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomePage onContact={openContact} />} />
           <Route path="/cars/:id" element={<CarDetailPage onContact={openContact} />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/applications" element={<ApplicationsPage />} />

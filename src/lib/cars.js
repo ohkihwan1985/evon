@@ -1,10 +1,18 @@
 // 차량 목록에서 쓰는 검색·정렬 규칙. 조건은 주소창에 남겨 뒤로 가기와 공유가 그대로 됩니다.
 import { CARS, PRICE_RANGES } from '../data/cars.js'
 
+// 최근 국내 신규 등록이 많은 순서. 여기에 없는 브랜드는 수입차 맨 뒤에 가나다순으로 나옵니다.
+const DOMESTIC = ['Kia', 'Hyundai', 'Genesis', 'KGM', 'Renault Korea', 'Chevrolet']
+const POPULAR = ['Tesla', 'BMW', 'Mercedes-Benz', 'Polestar', ...DOMESTIC]
+const rank = (key) => (POPULAR.includes(key) ? POPULAR.indexOf(key) : 99)
+
 export const READY = CARS.filter((c) => c.ready)
 export const BRANDS = [...new Map(CARS.map((c) => [c.brand, c.brandKo])).entries()]
   .map(([key, label]) => ({ key, label, n: CARS.filter((c) => c.brand === key).length }))
-  .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'ko'))
+  .sort((a, b) => rank(a.key) - rank(b.key) || a.label.localeCompare(b.label, 'ko'))
+export const BRAND_GROUPS = [['수입', false], ['국산', true]]
+  .map(([label, domestic]) => ({ label, brands: BRANDS.filter((b) => DOMESTIC.includes(b.key) === domestic) }))
+  .filter((g) => g.brands.length)
 export const TYPES = [...new Set(CARS.map((c) => c.category))]
 
 const SORTS = {

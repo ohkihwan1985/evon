@@ -91,3 +91,8 @@
 - `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`, `juniper-front-low-dllu-3840.jpg`(Dllu, CC BY-SA 4.0)를 참고 이미지로 생성한 해안도로 주행 장면(1080p). 반복 재생이 이어지도록 끝부분을 처음과 겹쳐 편집
 - `public/videos/tesla-model-y-lr-2023.*`, `public/videos/tesla-model-y-rwd.*`: AI 생성 예시
 - 후처리(주니퍼 제외): 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간
+
+## 브랜드 로고
+
+- 차량 찾기의 브랜드 로고는 브랜드를 구분하는 용도로만 씁니다. 상표권은 각 회사에 있으며 EV:ON은 해당 회사와 제휴 관계가 아닙니다.
+- 도형 출처: Simple Icons, https://simpleicons.org

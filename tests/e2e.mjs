@@ -204,12 +204,16 @@ try {
   check('홈: 뺀 차종 없음(Model 3, EQB)', !/EQB|Model 3|하이랜드/i.test(homeText))
   check('홈: 구독 조건(연 2만km·250원·보증금·부가세)', ['연 2만km', '1km당 250원', '월 구독료 1개월분', '부가세 포함', '서울, 경기, 인천 무료'].every((k) => homeText.includes(k)))
   check('홈: FAQ에 개인 이용 안내', homeText.includes('개인도 구독할 수 있나요?'))
+  check('홈: 어색한 문구 없음', !/받을 수 있음|브랜드나 차 이름/.test(homeText) && (await page.getAttribute('[data-testid="search"]', 'placeholder')) === '어떤 차를 찾으세요?')
+  check('홈: 혜택 네 가지', (await page.locator('[data-testid="benefits"] li').count()) === 4)
+  const quote = async (id, km) => { await page.click(`[data-testid="quote-car-${id}"]`); await page.click(`[data-testid="quote-km-${km}"]`); return (await page.textContent('[data-testid="quote-price"]')).replace(/\D/g, '') }
+  check('홈: 월 구독료 계산', (await Promise.resolve(quote(READY[1].id, 30000))) === String(READY[1].monthly + 10) && (await quote(READY[0].id, 20000)) === String(READY[0].monthly))
   check('홈: 이용 방법 4단계', (await page.locator('[data-testid^="process-step-"]').count()) === 4)
   check('홈: 전체 차량 카드', (await resultN(page)) === CARS.length && (await cardIds(page)).length === CARS.length, `${await resultN(page)}대`)
   const first = (await cardIds(page))[0]
   check('프로모션: 켠 차가 목록 맨 앞', !CARS.some((c) => c.promo) || carOf(first).promo, first)
-  check('카드: 예시 차량은 모두 예시로 표시', (await Promise.all(CARS.filter((c) => c.sample).map((c) => page.textContent(`[data-testid="car-card-${c.id}"]`)))).every((x) => x.includes('예시 차량') && !x.includes('받을 수 있음')))
-  check('카드: 바로 출고 차는 받을 수 있는 날 표시', (await Promise.all(READY.map((c) => page.textContent(`[data-testid="car-card-${c.id}"]`)))).every((x) => x.includes('부터 받을 수 있음')))
+  check('카드: 예시 차량은 모두 예시로 표시', (await Promise.all(CARS.filter((c) => c.sample).map((c) => page.textContent(`[data-testid="car-card-${c.id}"]`)))).every((x) => x.includes('예시 차량') && !x.includes('출고 가능')))
+  check('카드: 바로 출고 차는 받을 수 있는 날 표시', (await Promise.all(READY.map((c) => page.textContent(`[data-testid="car-card-${c.id}"]`)))).every((x) => /\d+월 \d+일\([월화수목금]\) 출고 가능/.test(x)))
   check('홈: 내비 찜/내 신청/문의 존재', (await page.isVisible('[data-testid="nav-wishlist"]')) && (await page.isVisible('[data-testid="nav-applications"]')) && (await page.isVisible('[data-testid="nav-contact"]')))
 
   // 모든 이미지가 정상 로드되었는지 (lazy 이미지까지 모두 로드되도록 끝까지 스크롤)
@@ -433,7 +437,7 @@ try {
   await page.click('[data-testid="detail-faq-item-0"] summary')
   check('FAQ: 눌러서 펼치기', await faqOpen())
   check('상세: PC에서는 하단 바 대신 옆 요금 칸', !(await page.isVisible('[data-testid="bottom-bar"]')) && (await page.isVisible('[data-testid="apply-cta"]')))
-  check('상세: 받을 수 있는 날 표시', (await txt('detail-delivery')).endsWith('부터'))
+  check('상세: 받을 수 있는 날 표시', /^\d+월 \d+일\([월화수목금]\)$/.test(await txt('detail-delivery')))
   await page.screenshot({ path: path.join(SHOTS, 'detail-tesla-model-y-lr-desktop.png') })
 
   // 3) 상세 → 신청 모달 (검증 → 성공)
@@ -586,6 +590,8 @@ try {
     await pick(`side-price-${k}`)
   }
   await pick('side-brand-Tesla'); await pick('side-price-under100')
+  check('브랜드: 수입이 위, 국산이 아래, 인기 순서', JSON.stringify(await page.locator('[data-testid="filters-side"] [data-testid^="side-group-"]').evaluateAll((els) => els.map((e) => [e.dataset.testid.slice(11), ...[...e.querySelectorAll('button')].map((x) => x.dataset.testid.slice(11))]))) === JSON.stringify([['수입', 'Tesla', 'BMW', 'Mercedes-Benz', 'Polestar'], ['국산', 'Kia', 'Hyundai']]))
+  check('브랜드: 로고와 이름 함께', (await page.locator('[data-testid^="side-brand-"] svg path').count()) === new Set(CARS.map((c) => c.brand)).size)
   check('조건 두 개 함께', await same((c) => c.brand === 'Tesla' && c.monthly < 100))
   check('조건이 주소에 남음', page.url().includes('brand=Tesla') && page.url().includes('price=under100'))
   await page.reload({ waitUntil: 'networkidle' })
@@ -799,6 +805,8 @@ try {
     }), CATALOG_VIDEO_IDS)
     check('미니앱 시뮬레이션: .mp4 없을 때 EV 3대 전 차종 GIF로 대체', simState.gifs === 3 && simState.videos === 0, JSON.stringify(simState))
     check('미니앱 시뮬레이션: GIF src가 같은 차종 .gif 경로', simState.firstGif.endsWith('/videos/hero-model-y.gif') && simState.heroGif.endsWith('/videos/hero-model-y.gif'), `${simState.firstGif} | ${simState.heroGif}`)
+    for (const el of await sim.locator('[data-testid="car-grid"] article').all()) { await el.scrollIntoViewIfNeeded(); await sim.waitForTimeout(80) }
+    await sim.waitForLoadState('networkidle')
     const simGifOk = await sim.evaluate(() => Array.from(document.querySelectorAll('[data-testid="car-grid"] img')).every((i) => i.complete && i.naturalWidth > 0))
     check('미니앱 시뮬레이션: GIF 이미지 정상 로드', simGifOk)
     await simCtx.close()

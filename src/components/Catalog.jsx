@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CARS, PRICE_RANGES, SORT_OPTIONS } from '../data/cars.js'
+import { BRAND_LOGOS } from '../data/brand-logos.js'
 import { cn } from '../lib/format.js'
-import { BRANDS, READY, TYPES, findCars, readFilters, writeFilters } from '../lib/cars.js'
+import { BRANDS, BRAND_GROUPS, READY, TYPES, findCars, readFilters, writeFilters } from '../lib/cars.js'
 import CarCard from './CarCard.jsx'
 import Modal, { ModalHeader } from './Modal.jsx'
 import { IconClose, IconFilter, IconSearch } from './Icons.jsx'
+
+/** 로고가 없는 브랜드는 첫 글자를 보여 줍니다. */
+function Logo({ brand, label }) {
+  const d = BRAND_LOGOS[brand]
+  return <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center text-ink">{d ? <svg viewBox="0 0 24 24" fill="currentColor" className="size-[22px]"><path d={d} /></svg> : <span className="text-sm font-bold">{label[0]}</span>}</span>
+}
 
 const EMPTY = { q: '', brands: [], type: '', price: '', ready: false, sort: 'recommend' }
 
@@ -24,7 +31,7 @@ function Filters({ f, set, where }) {
     <div className="space-y-6" data-testid={`filters-${where}`}>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">브랜드</legend>
-        <div className={group}>{BRANDS.map((b) => { const on = f.brands.includes(b.key); return <Choice key={b.key} on={on} n={count('brand', (c) => c.brand === b.key)} data-testid={`${where}-brand-${b.key}`} onClick={() => set({ brands: on ? f.brands.filter((x) => x !== b.key) : [...f.brands, b.key] })}>{b.label}</Choice> })}</div>
+        <div className="space-y-4">{BRAND_GROUPS.map((g) => <div key={g.label} role="group" aria-label={`${g.label} 브랜드`} data-testid={`${where}-group-${g.label}`}><p className="mb-1.5 text-[13px] font-medium text-ink-mute">{g.label}</p><div className={group}>{g.brands.map((b) => { const on = f.brands.includes(b.key); return <Choice key={b.key} on={on} n={count('brand', (c) => c.brand === b.key)} data-testid={`${where}-brand-${b.key}`} onClick={() => set({ brands: on ? f.brands.filter((x) => x !== b.key) : [...f.brands, b.key] })}><span className="flex min-w-0 flex-1 items-center gap-2"><Logo brand={b.key} label={b.label} /><span className="truncate">{b.label}</span></span></Choice> })}</div></div>)}</div>
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">차종</legend>
@@ -56,16 +63,16 @@ export default function Catalog() {
     ...(f.price ? [[PRICE_RANGES.find((r) => r.key === f.price).label, { price: '' }]] : []),
   ]
   return (
-    <section id="catalog" aria-labelledby="catalog-title" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <section id="catalog" aria-labelledby="catalog-title" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 pb-20 pt-12 sm:px-6 sm:pt-20">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 id="catalog-title" className="text-2xl font-bold sm:text-[28px]">전기차 구독</h1>
-          <p className="mt-1 text-[15px] text-ink-soft">{READY.length ? <>지금 바로 출고할 수 있는 차 <strong className="font-semibold text-ink" data-testid="ready-count">{READY.length}대</strong></> : '차량별 출고 일정은 문의해 주세요'}</p>
+          <h1 id="catalog-title" className="text-[28px] font-bold leading-tight sm:text-4xl">전기차 한눈에 보기</h1>
+          <p className="mt-2 text-base text-ink-soft">{READY.length ? <>즉시 출고 가능 <strong className="font-bold text-brand" data-testid="ready-count">{READY.length}대</strong></> : '차량별 출고 일정은 문의해 주세요'}</p>
         </div>
         <label className="relative w-full sm:w-80">
           <span className="sr-only">차량 검색</span>
           <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-mute" />
-          <input type="search" data-testid="search" value={text} onChange={(e) => { setText(e.target.value); set({ q: e.target.value }) }} placeholder="브랜드나 차 이름" className="h-12 w-full rounded-lg border border-line bg-white pl-10 pr-3 text-base outline-none placeholder:text-ink-mute focus:border-brand" />
+          <input type="search" data-testid="search" value={text} onChange={(e) => { setText(e.target.value); set({ q: e.target.value }) }} placeholder="어떤 차를 찾으세요?" className="h-12 w-full rounded-lg border border-line bg-white pl-10 pr-3 text-base outline-none placeholder:text-ink-mute focus:border-brand" />
         </label>
       </div>
 
@@ -75,7 +82,7 @@ export default function Catalog() {
           <div className="sticky top-14 z-20 -mx-4 flex items-center gap-2 bg-white px-4 py-2 sm:static sm:mx-0 sm:px-0 sm:py-0">
             <button type="button" data-testid="open-filters" onClick={() => setSheet(true)} className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-line px-3.5 text-[15px] font-semibold lg:hidden"><IconFilter className="size-[18px]" />조건{tags.length ? ` ${tags.length}` : ''}</button>
             <button type="button" role="switch" aria-checked={f.ready} data-testid="ready-only" onClick={() => set({ ready: !f.ready })} className="inline-flex h-11 items-center gap-2 px-1 text-[15px] sm:text-sm">
-              <span aria-hidden="true" className={cn('flex h-5 w-9 items-center rounded-full p-0.5 transition-colors', f.ready ? 'justify-end bg-brand' : 'bg-slate-300')}><span className="size-4 rounded-full bg-white" /></span>바로 출고
+              <span aria-hidden="true" className={cn('flex h-5 w-9 items-center rounded-full p-0.5 transition-colors', f.ready ? 'justify-end bg-brand' : 'bg-slate-300')}><span className="size-4 rounded-full bg-white" /></span>즉시 출고
             </button>
             <label className="ml-auto"><span className="sr-only">정렬</span><select data-testid="sort-select" value={f.sort} onChange={(e) => set({ sort: e.target.value })} className="h-11 rounded-lg bg-white pr-1 text-right text-[15px] font-medium sm:text-sm">{SORT_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}</select></label>
           </div>
@@ -85,7 +92,7 @@ export default function Catalog() {
             {tags.length || f.ready ? <button type="button" data-testid="reset-filters" onClick={() => set({ ...EMPTY, sort: f.sort })} className="h-8 px-1 font-medium text-brand hover:underline">모두 지우기</button> : null}
           </div>
           {cars.length ? (
-            <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3" data-testid="car-grid">{cars.map((c) => <CarCard key={c.id} car={c} />)}</div>
+            <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="car-grid">{cars.map((c) => <CarCard key={c.id} car={c} />)}</div>
           ) : (
             <div data-testid="catalog-empty" className="mt-4 rounded-lg bg-mist px-6 py-16 text-center">
               <p className="text-lg font-semibold">조건에 맞는 차가 없습니다</p>

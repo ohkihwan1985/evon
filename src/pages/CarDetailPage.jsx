@@ -13,7 +13,7 @@ import Terms from '../components/Terms.jsx'
 import FaqAccordion from '../components/FaqAccordion.jsx'
 import CarCard from '../components/CarCard.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
-import { IconChevronLeft, IconHeart } from '../components/Icons.jsx'
+import { IconCheck, IconChevronLeft, IconHeart } from '../components/Icons.jsx'
 
 /** 차종이 같고 요금이 비슷한 차부터 */
 const similar = (car) => CARS.filter((c) => c.id !== car.id)
@@ -59,12 +59,13 @@ function Detail({ car, onContact }) {
             </div>
             <p className="mt-1.5 text-[15px] text-ink-soft tabular">{car.year}년 · {km(car.km)} · {car.color}</p>
             {car.sample ? <p className="mt-3 rounded-lg bg-mist-2 px-3 py-2.5 text-sm leading-relaxed" data-testid="sample-note">화면 확인용 예시 차량입니다. 아직 구독할 수 없으며 요금도 확정된 금액이 아닙니다.</p> : null}
-            <p className="mt-5 text-[28px] font-bold leading-none tabular" data-testid="detail-price">월 {man(monthly)}</p>
+            <p className="mt-5 text-4xl font-bold leading-none tabular" data-testid="detail-price">월 {man(monthly)}</p>
             <p className="mt-2 text-sm text-ink-soft">부가세 포함, 보증금 {man(monthly)}</p>
             <div className="mt-6"><MileagePlans car={car} annualKm={annualKm} onChange={setAnnualKm} /></div>
-            {car.ready ? <p className="mt-5 flex justify-between border-t border-line pt-4 text-[15px]"><span className="text-ink-soft">받을 수 있는 날</span><strong className="font-semibold" data-testid="detail-delivery">{dateKo(earliestDelivery(car.deliveryLeadDays))}부터</strong></p> : null}
-            <button type="button" onClick={act} data-testid="apply-cta" className="mt-5 hidden h-[52px] w-full rounded-lg bg-brand text-base font-semibold text-white transition-colors hover:bg-brand-dark lg:block">{cta}</button>
+            {car.ready ? <p className="mt-5 flex justify-between border-t border-line pt-4 text-[15px]"><span className="text-ink-soft">출고 가능일</span><strong className="font-semibold" data-testid="detail-delivery">{dateKo(earliestDelivery(car.deliveryLeadDays))}</strong></p> : null}
+            <button type="button" onClick={act} data-testid="apply-cta" className="mt-5 hidden h-14 w-full rounded-lg bg-brand text-base font-semibold text-white transition-colors hover:bg-brand-dark lg:block">{cta}</button>
             <p className="mt-3 hidden text-center text-[13px] text-ink-soft lg:block">영업일 하루 안에 연락드립니다</p>
+            <ul className="mt-5 space-y-2 rounded-lg bg-mist p-4 text-[15px]">{['3개월 뒤 위약금 없이 반납', '자동차세, 점검, 소모품, 고장 수리 포함', '서울, 경기, 인천 무료 탁송'].map((x) => <li key={x} className="flex items-center gap-2"><IconCheck className="size-4 shrink-0 text-brand" />{x}</li>)}</ul>
           </div>
         </aside>
 
@@ -83,7 +84,7 @@ function Detail({ car, onContact }) {
 
       <section className="mt-16" aria-labelledby="similar-title" data-testid="similar">
         <h2 id="similar-title" className={h2}>비슷한 차</h2>
-        <div className="mt-5 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{similar(car).map((c) => <CarCard key={c.id} car={c} />)}</div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{similar(car).map((c) => <CarCard key={c.id} car={c} />)}</div>
       </section>
 
       {car.ready ? <ApplyModal car={car} open={open} onClose={() => setOpen(false)} annualKm={annualKm} onAnnualKmChange={setAnnualKm} /> : null}
