@@ -106,8 +106,8 @@ export default function CarDetailPage() {
 
         {/* 갤러리 + 요약 */}
         <div className="mt-4 grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <Gallery images={car.images} alt={`${car.brandKo} ${car.model}`} />
+          <div className="min-w-0 lg:col-span-7">
+            <Gallery key={car.id} images={car.images} captions={car.captions} alt={`${car.brandKo} ${car.model}`} />
             <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-ink-mute">
               <IconInfo className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {`같은 모델의 실차 사진입니다. ${car.imageNote ? `${car.imageNote} ` : ''}${car.imageCredit}.`}

@@ -1,5 +1,5 @@
 // EV:ON 1차 프로토타입 — 차량 카탈로그 데이터
-// 차량 사진은 모두 실차 사진(Wikimedia Commons, CC BY-SA 4.0)이며 출처는 각 차량의 imageCredit과 CREDITS.md에 적습니다.
+// 차량 사진은 모두 실차 사진(Wikimedia Commons, CC BY-SA 4.0 / CC BY 4.0)이며 출처는 각 차량의 imageCredit과 CREDITS.md에 적습니다.
 // 주행 영상(public/videos)은 AI로 제작한 예시입니다. 실제 촬영 영상이 생기면 같은 파일명으로 교체합니다.
 //
 // 화면에 표시되는 월 구독료(monthly, 만원)는 모두 부가세 포함 금액이며, 보험료는 고객 직접 가입(별도)입니다.
@@ -21,6 +21,10 @@ export const COMPANY = {
 }
 
 export const IMG = (name) => `./images/${name}.webp`
+export const thumbOf = (src) => src.replace(/\.webp$/, '-thumb.webp')
+
+// 상세 페이지 사진 묶음: [사진, 설명] 목록 → images / captions
+const photos = (...list) => ({ images: list.map(([src]) => src), captions: list.map(([, caption]) => caption) })
 
 export const CARS = [
   {
@@ -43,10 +47,20 @@ export const CARS = [
     tagline: '새로운 디자인으로 돌아온 전기 SUV.',
     deliveryLeadDays: 3,
     minDriverAge: 26,
-    images: [IMG('tesla-model-y-juniper-1'), IMG('tesla-model-y-juniper-2')],
-    // 실차 사진 출처(CC BY-SA 4.0): Wikimedia Commons — 2025 Tesla Model Y at Santana Row (Dllu)
-    imageCredit: '실차 사진: Dllu, CC BY-SA 4.0, Wikimedia Commons',
-    imageNote: '사진은 듀얼모터 차량으로, 실제 차량(RWD)과 배지·휠이 다를 수 있습니다.',
+    ...photos(
+      [IMG('tesla-model-y-juniper-rwd-1'), '펄 화이트 RWD · 앞'],
+      [IMG('tesla-model-y-juniper-rwd-2'), '펄 화이트 RWD · 뒤'],
+      [IMG('tesla-model-y-juniper-rwd-3'), '펄 화이트 RWD · 헤드램프'],
+      [IMG('tesla-model-y-juniper-rwd-4'), '2025년형 실내 · 운전석'],
+      [IMG('tesla-model-y-juniper-rwd-5'), '2025년형 실내 · 앞좌석 전체'],
+      [IMG('tesla-model-y-juniper-rwd-6'), '퀵실버 RWD · 앞'],
+      [IMG('tesla-model-y-juniper-rwd-7'), '퀵실버 RWD · 뒤'],
+      [IMG('tesla-model-y-juniper-rwd-8'), '울트라 레드 RWD · 앞'],
+      [IMG('tesla-model-y-juniper-rwd-9'), '울트라 레드 RWD · 뒤'],
+      [IMG('tesla-model-y-juniper-rwd-10'), '울트라 레드 RWD · 옆'],
+    ),
+    imageCredit: '실차 사진: LuvsMG481 · Ethan Llamas · Chanokchon · Alexander Migl, CC BY-SA 4.0, Wikimedia Commons',
+    imageNote: '외관은 모두 RWD 차량이며, 실내는 같은 2025년형입니다. 사진마다 색상이 다르며 구독 차량은 펄 화이트입니다.',
   },
   {
     id: 'tesla-model-y-lr',
@@ -69,9 +83,20 @@ export const CARS = [
     tagline: '검증된 전기 SUV의 정석. 합리적인 월 구독료.',
     deliveryLeadDays: 5,
     minDriverAge: 26,
-    images: [IMG('tesla-model-y-lr-2023-1'), IMG('tesla-model-y-lr-2023-2')],
-    imageCredit: '실차 사진: Benespit, CC BY-SA 4.0, Wikimedia Commons',
-    imageNote: '사진은 20인치 휠 장착 차량입니다.',
+    ...photos(
+      [IMG('tesla-model-y-lr-2023-1'), '블랙 · 앞 (20인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-2'), '블랙 듀얼모터 · 뒤 (20인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-3'), '블랙 듀얼모터 · 앞 (19인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-4'), '블랙 듀얼모터 · 뒤 (19인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-5'), '블랙 듀얼모터 · 옆 (19인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-6'), '블랙 듀얼모터 · 주행 (19인치 휠)'],
+      [IMG('tesla-model-y-lr-2023-7'), '블루 랩핑 롱레인지 · 앞'],
+      [IMG('tesla-model-y-lr-2023-8'), '블루 랩핑 롱레인지 · 뒤'],
+      [IMG('tesla-model-y-lr-2023-9'), '딥 블루 롱레인지 · 앞'],
+      [IMG('tesla-model-y-lr-2023-10'), 'Model Y 트렁크 (화이트 시트 차량)'],
+    ),
+    imageCredit: '실차 사진: Benespit · Damian B Oh · Vauxford · Jan Ainali · Alexander Migl, CC BY-SA 4.0, Wikimedia Commons',
+    imageNote: '사진마다 색상·휠이 다르며 구독 차량은 솔리드 블랙입니다.',
   },
   {
     id: 'tesla-model-y-rwd',
@@ -93,8 +118,20 @@ export const CARS = [
     tagline: '월 99만 원부터 시작하는 전기 SUV. 부담 없이 전동화 첫걸음.',
     deliveryLeadDays: 5,
     minDriverAge: 26,
-    images: [IMG('tesla-model-y-rwd-1')],
-    imageCredit: '실차 사진: Ethan Llamas, CC BY-SA 4.0, Wikimedia Commons',
+    ...photos(
+      [IMG('tesla-model-y-rwd-1'), '미드나이트 실버 RWD · 앞'],
+      [IMG('tesla-model-y-rwd-2'), '그레이 · 앞 (20인치 휠)'],
+      [IMG('tesla-model-y-rwd-3'), '그레이 · 뒤 (20인치 휠)'],
+      [IMG('tesla-model-y-rwd-4'), '스텔스 그레이 RWD · 앞'],
+      [IMG('tesla-model-y-rwd-5'), '그레이 · 20인치 휠'],
+      [IMG('tesla-model-y-rwd-6'), '그레이 · 리어램프'],
+      [IMG('tesla-model-y-rwd-7'), '화이트 RWD · 앞'],
+      [IMG('tesla-model-y-rwd-8'), '화이트 RWD · 뒤'],
+      [IMG('tesla-model-y-rwd-9'), '화이트 RWD · 정면'],
+      [IMG('tesla-model-y-rwd-10'), '화이트 RWD · 헤드램프'],
+    ),
+    imageCredit: '실차 사진: Ethan Llamas · Damian B Oh · LuvsMG481(CC BY-SA 4.0) · Calreyn88(CC BY 4.0), Wikimedia Commons',
+    imageNote: '사진마다 색상·휠이 다르며 구독 차량은 미드나이트 실버입니다.',
   },
 ]
 

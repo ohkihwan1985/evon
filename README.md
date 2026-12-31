@@ -14,8 +14,8 @@
   - 형광 민트 계열 색상은 토큰·클래스·SVG(로고 포함) 전부에서 제거
 - 상태 저장: 브라우저 `localStorage` (찜·신청·문의) — `src/lib/store.js`
 - 아이콘: 인라인 SVG (`src/components/Icons.jsx`) — 외부 CDN 없음
-- 이미지: `public/images/*.webp` 6장 (Model Y 3대 실차 사진, 출처는 `CREDITS.md`)
-- 영상: `public/videos/*.mp4` 3개 (AI 제작 예시. 주니퍼는 720p 원본, 나머지는 1080p·48fps) + 미니앱용 `*.gif` 3개 (600px·128색·10fps, 개당 5,120KB 이하)
+- 이미지: `public/images/*.webp` (차량마다 실차 사진 10장 + `-thumb.webp` 목록용 사진 + 영상 첫 장면, 출처는 `CREDITS.md`)
+- 영상: `public/videos/*.mp4` 3개 (AI 제작 예시. 주니퍼는 1080p·24fps, 나머지는 1080p·48fps) + 미니앱용 `*.gif` 3개 (600px·128색·10fps, 개당 5,120KB 이하)
   - 일반 웹(dist에 .mp4 서빙): `fetch(clip, { method: 'HEAD' })`가 200이면 `<video autoPlay muted loop playsInline>`로 고화질 .mp4 재생
   - 미니앱(.mp4 업로드 불가): HEAD 실패 → 같은 경로의 `.gif`로 자동 대체 (미니앱 업로드 대상(mp4 제외) 합계 12.79MiB ≤ 30,720KB, 개당 5,120KB 이하)
 

@@ -352,20 +352,38 @@ try {
   await page.waitForTimeout(700)
   await page.screenshot({ path: path.join(SHOTS, 'detail-tesla-model-y-lr-top-desktop.png') })
 
-  // 갤러리 (Model Y 롱레인지 2장)
-  check('갤러리: 1 / 2 초기', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 2')
+  // 갤러리 (Model Y 롱레인지 10장)
+  check('갤러리: 1 / 10 초기', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 10')
   await page.click('[data-testid="gallery-next"]')
   await page.waitForTimeout(100)
-  check('갤러리: 다음 사진 → 2 / 2', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '2 / 2')
+  check('갤러리: 다음 사진 → 2 / 10', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '2 / 10')
   await page.click('[data-testid="gallery-prev"]')
   await page.waitForTimeout(100)
-  check('갤러리: 이전 사진 → 1 / 2', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 2')
+  check('갤러리: 이전 사진 → 1 / 10', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 10')
   await page.click('[data-testid="gallery-prev"]')
   await page.waitForTimeout(100)
-  check('갤러리: 이전 사진 순환 → 2 / 2', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '2 / 2')
+  check('갤러리: 이전 사진 순환 → 10 / 10', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '10 / 10')
   await page.click('[data-testid="gallery-thumb-0"]')
   await page.waitForTimeout(100)
-  check('갤러리: 썸네일 클릭 → 1 / 2', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 2')
+  check('갤러리: 썸네일 클릭 → 1 / 10', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 10')
+  check('갤러리: 사진 설명 표시', (await page.textContent('[data-testid="gallery-caption"]')).includes('블랙'))
+  for (const [id, words] of [['tesla-model-y-juniper', 'RWD'], ['tesla-model-y-rwd', 'RWD'], ['tesla-model-y-lr', '블랙']]) {
+    await page.goto(`${BASE}/#/cars/${id}`)
+    await page.waitForFunction((n) => document.querySelector('[data-testid="car-detail"]') && location.hash.endsWith(n), id)
+    await page.waitForTimeout(300)
+    const thumbs = await page.locator('[data-testid^="gallery-thumb-"]').count()
+    const bad = []
+    for (let i = 0; i < thumbs; i += 1) {
+      await page.click(`[data-testid="gallery-thumb-${i}"]`)
+      const ok = await page
+        .waitForFunction((n) => { const im = document.querySelector(`[data-testid="gallery-image-${n}"]`); return im && im.complete && im.naturalWidth >= 1600 && im.getAttribute('aria-hidden') === 'false' }, i, { timeout: 4000 })
+        .then(() => true, () => false)
+      if (!ok) bad.push(i)
+    }
+    check(`갤러리(${id}): 사진 10장 모두 표시`, thumbs === 10 && bad.length === 0, `thumbs=${thumbs} bad=${bad}`)
+    await page.click('[data-testid="gallery-thumb-0"]')
+    check(`갤러리(${id}): 첫 사진이 차종과 맞음`, (await page.textContent('[data-testid="gallery-caption"]')).includes(words))
+  }
 
   // 핵심 조건표
   const condText = await page.textContent('[data-testid="condition-table"]')
@@ -862,7 +880,7 @@ try {
     )
     .catch(() => {})
   const gImgs = await m.evaluate(() => Array.from(document.querySelectorAll('[data-testid="gallery"] img')).map((i) => i.complete && i.naturalWidth > 0))
-  check('모바일 상세: 갤러리 이미지 4장(원본 2+썸네일 2) 모두 로드', gImgs.length === 4 && gImgs.every(Boolean), JSON.stringify(gImgs))
+  check('모바일 상세: 갤러리 이미지 13장(보는 사진+앞뒤 3장, 썸네일 10장) 모두 로드', gImgs.length === 13 && gImgs.every(Boolean), JSON.stringify(gImgs))
   const overflowDetail = await m.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }))
   check('모바일: 가로 스크롤 없음 (상세)', overflowDetail.sw <= overflowDetail.iw, JSON.stringify(overflowDetail))
   check('모바일: 하단 고정 바 보임', await m.isVisible('[data-testid="bottom-bar"]'))
