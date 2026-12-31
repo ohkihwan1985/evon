@@ -75,8 +75,7 @@ export default function Footer() {
         <div className="mt-10 rounded-2xl bg-white/[0.04] p-4 text-xs leading-relaxed text-white/50 ring-1 ring-titanium/60">
           본 페이지는 1차 프로토타입(MVP)으로, 실제 계약·결제·본인인증은 이뤄지지 않습니다. 표시된 요금·조건·이용 예시는
           예시이며, 주행 영상은 AI로 제작한 예시입니다(주니퍼 영상 참고 사진: Dllu, CC BY-SA 4.0). 차량 사진:
-          LuvsMG481 · Ethan Llamas · Chanokchon · Alexander Migl · Benespit · Damian B Oh · Vauxford · Jan Ainali(CC BY-SA 4.0), Calreyn88(CC BY 4.0),
-          Wikimedia Commons (자르기 · 크기 조정 · 번호판 등 일부 흐림 처리). 차량별 출처는 상세 페이지에 있습니다.
+          LuvsMG481 · Damian B Oh, CC BY-SA 4.0, Wikimedia Commons (자르기 · 크기 조정 · 여백 채우기). 차량별 출처는 상세 페이지에 있습니다.
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-titanium/50 pt-6 sm:flex-row sm:items-center sm:justify-between">

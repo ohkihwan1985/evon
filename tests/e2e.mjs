@@ -366,8 +366,8 @@ try {
   await page.click('[data-testid="gallery-thumb-0"]')
   await page.waitForTimeout(100)
   check('갤러리: 썸네일 클릭 → 1 / 10', (await page.textContent('[data-testid="gallery-counter"]')).trim() === '1 / 10')
-  check('갤러리: 사진 설명 표시', (await page.textContent('[data-testid="gallery-caption"]')).includes('블랙'))
-  for (const [id, words] of [['tesla-model-y-juniper', 'RWD'], ['tesla-model-y-rwd', 'RWD'], ['tesla-model-y-lr', '블랙']]) {
+  check('갤러리: 사진 설명 표시', (await page.textContent('[data-testid="gallery-caption"]')).trim() === '앞모습')
+  for (const [id, words] of [['tesla-model-y-juniper', 'model-y-juniper-white'], ['tesla-model-y-rwd', 'model-y-rwd-silver'], ['tesla-model-y-lr', 'model-y-lr-black']]) {
     await page.goto(`${BASE}/#/cars/${id}`)
     await page.waitForFunction((n) => document.querySelector('[data-testid="car-detail"]') && location.hash.endsWith(n), id)
     await page.waitForTimeout(300)
@@ -382,7 +382,8 @@ try {
     }
     check(`갤러리(${id}): 사진 10장 모두 표시`, thumbs === 10 && bad.length === 0, `thumbs=${thumbs} bad=${bad}`)
     await page.click('[data-testid="gallery-thumb-0"]')
-    check(`갤러리(${id}): 첫 사진이 차종과 맞음`, (await page.textContent('[data-testid="gallery-caption"]')).includes(words))
+    const srcs = await page.locator('[data-testid^="gallery-image-"]').evaluateAll((els) => els.map((e) => e.getAttribute('src')))
+    check(`갤러리(${id}): 10장 모두 같은 차 사진`, srcs.length === 10 && srcs.every((x) => x.includes(words)), srcs.join(','))
   }
 
   // 핵심 조건표

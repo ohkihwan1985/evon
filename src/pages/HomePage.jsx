@@ -70,7 +70,7 @@ export default function HomePage() {
               </div>
               <div className="relative min-h-[190px] lg:col-span-5">
                 <img
-                  src={IMG('tesla-model-y-juniper-rwd-1')}
+                  src={IMG('model-y-juniper-white-3')}
                   alt=""
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover"
