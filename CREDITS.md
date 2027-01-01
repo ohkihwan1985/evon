@@ -86,13 +86,23 @@
 
 ## AI 제작 미디어 (주행 영상)
 
-주니퍼 영상의 참고 사진은 Dllu의 작품(CC BY-SA 4.0)이며 원본은 `source-photos/tesla-model-y-juniper/`에 있습니다: https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_2025_at_Santana_Row_dllu_02.jpg , https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_2025_at_Santana_Row_dllu_01.jpg
+주행 영상 10대와 첫 장면 포스터는 실제로 촬영한 영상이 아니라, 위 실차 사진을 참고해 AI로 만든 예시입니다. 10대 모두 같은 다크 차콜 쇼룸 스타일(벽면 상단의 얇은 발광 수직 바 **EV | ON** 로고, 은은한 천장 직사광선, 천천히 도는 스튜디오 카메라)로 통일했습니다.
 
-- `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`, `juniper-front-low-dllu-3840.jpg`(Dllu, CC BY-SA 4.0)를 참고 이미지로 생성한 해안도로 주행 장면(1080p). 반복 재생이 이어지도록 끝부분을 처음과 겹쳐 편집
-- `public/videos/tesla-model-y-lr-2023.*`, `public/videos/tesla-model-y-rwd.*`: AI 생성 예시
-- 위 두 영상의 후처리: 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간
-- `public/videos/bmw-i4.*`, `public/images/bmw-i4-poster.webp`: 위 목록의 `bmw-i4-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
-- i4 영상의 제작: 로컬 컴퓨터에서 ComfyUI로 Wan 2.2(Apache 2.0) 모델을 돌려 720p로 만든 뒤 Real-ESRGAN으로 1080p, RIFE로 48fps로 후처리. 실제로 촬영한 영상이 아님
+- `public/videos/hero-model-y.*`, `public/images/hero-model-y-poster.webp` — 테슬라 Model Y 주니퍼 RWD. 참고 사진: `source-photos/tesla-model-y-juniper/`의 Dllu 촬영 실차 사진 2장(CC BY-SA 4.0) https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_2025_at_Santana_Row_dllu_02.jpg , https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_2025_at_Santana_Row_dllu_01.jpg
+- `public/videos/tesla-model-y-lr-2023.*`, `public/images/tesla-model-y-lr-2023-poster.webp` — 테슬라 Model Y 롱레인지. 참고 사진: `model-y-lr-black-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/tesla-model-y-rwd.*`, `public/images/tesla-model-y-rwd-poster.webp` — 테슬라 Model Y RWD. 참고 사진: `model-y-rwd-silver-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/hyundai-ioniq-5.*`, `public/images/hyundai-ioniq-5-poster.webp` — 현대 아이오닉 5 롱레인지. 참고 사진: `hyundai-ioniq-5-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/hyundai-ioniq-6.*`, `public/images/hyundai-ioniq-6-poster.webp` — 현대 아이오닉 6 롱레인지. 참고 사진: `hyundai-ioniq-6-1.webp`(Benespit, CC BY-SA 4.0)
+- `public/videos/kia-ev6.*`, `public/images/kia-ev6-poster.webp` — 기아 EV6 롱레인지. 참고 사진: `kia-ev6-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/kia-ev9.*`, `public/images/kia-ev9-poster.webp` — 기아 EV9 GT-라인. 참고 사진: `kia-ev9-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/bmw-i4.*`, `public/images/bmw-i4-poster.webp` — BMW i4 eDrive40. 참고 사진: `bmw-i4-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/mercedes-eqe.*`, `public/images/mercedes-eqe-poster.webp` — 메르세데스-벤츠 EQE 350+. 참고 사진: `mercedes-eqe-1.webp`(Damian B Oh, CC BY-SA 4.0)
+- `public/videos/polestar-4.*`, `public/images/polestar-4-poster.webp` — 폴스타 4 롱레인지. 참고 사진: `polestar-4-1.webp`(JustAnotherCarDesigner, CC BY-SA 4.0)
+
+- 제작 방법: 실차 사진과 쇼룸 기준 이미지를 함께 넣어 첫 장면을 AI로 편집(번호판 제거, 배경·조명 교체)한 뒤, 그 첫 장면에서 이미지→영상 AI로 5초 스튜디오 오빗 영상을 만들었습니다. 차체 디자인과 색상은 실차 사진을 따릅니다.
+- 영상 규격: 1280×720 · 24fps · 5초 · H.264(무음) — 반복 재생용. 포스터는 영상 첫 프레임을 WebP(1280×720)로 저장한 것입니다.
+- 미니앱용 `public/videos/{파일명}.gif` 10개: 위 영상에서 480×270 · 6fps · 32색으로 변환했습니다.
+- 위 실차 사진(CC BY-SA 4.0)을 바탕으로 만든 영상·포스터도 원본과 같은 CC BY-SA 4.0 조건으로 제공합니다.
 
 ## 브랜드 로고
 
