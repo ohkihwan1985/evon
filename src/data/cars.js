@@ -25,14 +25,21 @@ export const thumbOf = (src) => src.replace(/\.webp$/, '-thumb.webp')
 // 차량 데이터는 cars.json에 있습니다. 이 파일은 관리 프로그램(evon-admin)이 만들므로 직접 수정하지 마세요.
 export const CARS = CAR_DATA
 
-// 주행 영상이 있는 차. 없는 차는 대표 사진을 보여 줍니다. (4~5초 · 16:9 · H.264 — 주니퍼는 720p 원본, 나머지는 1080p 48fps)
-// - AI로 제작한 예시. 주니퍼는 실차 사진(Dllu)을 바탕으로 만들고 도로 주행 장면만 사용
+// 주행 영상이 있는 차. 없는 차는 대표 사진을 보여 줍니다. (3~5초 · 16:9 · H.264 · 1080p — 주니퍼는 24fps, 나머지는 48fps)
+// - AI로 제작한 예시. 바탕 사진과 제작 방법은 CREDITS.md
 // - 일반 웹(dist에 .mp4 존재): HEAD 요청이 200이면 <video>로 .mp4 고화질 재생
-// - 미니앱(.mp4 업로드 불가): 같은 경로의 .gif(600px · 128색 · 10fps)로 자동 대체
+// - 미니앱(.mp4 업로드 불가): 같은 경로의 .gif(작은 화면용)로 자동 대체
 export const CAR_VIDEOS = {
   'tesla-model-y-juniper': './videos/hero-model-y.mp4',
   'tesla-model-y-lr': './videos/tesla-model-y-lr-2023.mp4',
   'tesla-model-y-rwd': './videos/tesla-model-y-rwd.mp4',
+  'hyundai-ioniq-5': './videos/hyundai-ioniq-5.mp4',
+  'hyundai-ioniq-6': './videos/hyundai-ioniq-6.mp4',
+  'kia-ev6': './videos/kia-ev6.mp4',
+  'kia-ev9': './videos/kia-ev9.mp4',
+  'bmw-i4': './videos/bmw-i4.mp4',
+  'mercedes-eqe': './videos/mercedes-eqe.mp4',
+  'polestar-4': './videos/polestar-4.mp4',
 }
 
 // 영상이 준비되기 전에 보이는 화면 — 각 영상의 첫 장면이라 재생이 시작돼도 화면이 튀지 않습니다.

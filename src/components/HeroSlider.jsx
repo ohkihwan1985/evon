@@ -26,7 +26,7 @@ export default function HeroSlider() {
 
   if (!SLIDES.length) return null
   return (
-    <section aria-roledescription="carousel" aria-label="추천 차량" data-testid="hero-slider" className="relative h-[600px] overflow-hidden bg-obsidian text-white sm:h-[clamp(560px,82vh,780px)]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setHover(true)} onBlurCapture={() => setHover(false)}>
+    <section aria-roledescription="carousel" aria-label="추천 차량" data-testid="hero-slider" className="relative h-[600px] overflow-clip bg-obsidian text-white sm:h-[clamp(560px,82vh,780px)]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocusCapture={() => setHover(true)} onBlurCapture={() => setHover(false)}>
       {SLIDES.map((car, i) => {
         const on = i === index
         return (
@@ -54,17 +54,17 @@ export default function HeroSlider() {
       {SLIDES.length > 1 ? (
         <div className="absolute inset-x-0 bottom-0 z-20 pb-4 sm:pb-6">
           <div className="mx-auto flex max-w-[1240px] items-end justify-between gap-6 px-5 sm:px-6">
-            <div className="hidden gap-3 md:flex">
+            <div className="hidden min-w-0 flex-1 gap-2 md:flex">
               {SLIDES.map((car, i) => (
-                <button key={car.id} type="button" onClick={() => setIndex(i)} aria-label={`${car.brandKo} ${car.model} 보기`} aria-current={i === index} data-testid={`hero-tab-${i}`} className={cn('flex w-60 items-center gap-3 rounded-lg p-2 text-left transition-colors', i === index ? 'bg-white text-ink' : 'bg-obsidian/60 text-white hover:bg-obsidian/85')}>
-                  <img src={still(car)} alt="" className="h-12 w-[76px] shrink-0 rounded object-cover" />
+                <button key={car.id} type="button" onClick={() => setIndex(i)} aria-label={`${car.brandKo} ${car.model} 보기`} aria-current={i === index} data-testid={`hero-tab-${i}`} className={cn('flex min-w-0 max-w-60 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors xl:px-2', i === index ? 'bg-white text-ink' : 'bg-obsidian/60 text-white hover:bg-obsidian/85')}>
+                  <img src={still(car)} alt="" className="hidden h-11 w-[60px] shrink-0 rounded object-cover xl:block" />
                   <span className="min-w-0"><span className="block truncate text-sm font-semibold">{car.shortName}</span><span className={cn('block text-sm tabular', i === index ? 'text-ink-soft' : 'text-white/80')}>월 {man(car.monthly)}</span></span>
                 </button>
               ))}
             </div>
-            <div className="ml-auto flex items-center rounded-full bg-obsidian/60 px-1 text-sm">
+            <div className="ml-auto flex shrink-0 items-center rounded-full bg-obsidian/60 px-1 text-sm">
               <button type="button" aria-label="이전 차량" data-testid="hero-prev" onClick={() => go(index - 1)} className="grid size-11 place-items-center"><IconChevronLeft className="size-4" /></button>
-              <span className="tabular" data-testid="hero-counter">{index + 1} / {SLIDES.length}</span>
+              <span className="whitespace-nowrap tabular" data-testid="hero-counter">{index + 1} / {SLIDES.length}</span>
               <button type="button" aria-label="다음 차량" data-testid="hero-next" onClick={() => go(index + 1)} className="grid size-11 place-items-center"><IconChevronRight className="size-4" /></button>
               <button type="button" aria-label={auto ? '자동 넘김 멈추기' : '자동 넘김 켜기'} data-testid="hero-auto" onClick={() => setAuto(!auto)} className="grid size-11 place-items-center">{auto ? <IconPause className="size-4" /> : <IconPlay className="size-4" />}</button>
             </div>

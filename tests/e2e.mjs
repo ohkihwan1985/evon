@@ -57,7 +57,7 @@ check(
   `총 ${imgNames.length}개 참조, 누락 ${missingImgs.join(',') || '없음'}`,
 )
 
-// 정적 점검: 3대 EV 전 차종 주행 영상(CAR_VIDEOS)의 .mp4(웹)와 .gif(미니앱 대체)가 모두 존재하는지
+// 정적 점검: 주행 영상(CAR_VIDEOS)이 있는 모든 차의 .mp4(웹)와 .gif(미니앱 대체)가 모두 존재하는지
 const CARS = JSON.parse(readFileSync(path.join(ROOT, 'src/data/cars.json'), 'utf8'))
 const OPTIONS = JSON.parse(readFileSync(path.join(ROOT, 'src/data/options.json'), 'utf8'))
 const READY = CARS.filter((c) => c.ready)
@@ -74,8 +74,8 @@ const missingVideos = videoEntries.flatMap((e) => {
   return [`${base}.mp4`, `${base}.gif`].filter((f) => !existsSync(path.join(ROOT, 'public/videos', f))).map((f) => `${e.id}:${f}`)
 })
 check(
-  '정적: CAR_VIDEOS 3대 EV 전부 mp4·gif 파일 존재',
-  videoEntries.length === 3 && missingVideos.length === 0,
+  '정적: CAR_VIDEOS의 차가 모두 등록된 차이고 mp4·gif·첫 장면 파일이 있음',
+  videoEntries.length >= 3 && missingVideos.length === 0 && videoEntries.every((e) => carOf(e.id) && existsSync(path.join(ROOT, 'public/images', e.file.replace(/\.mp4$/, '-poster.webp')))),
   `총 ${videoEntries.length}대, 누락 ${missingVideos.join(',') || '없음'}`,
 )
 const gifOverLimit = videoEntries
@@ -86,7 +86,7 @@ const gifTotalBytes = videoEntries
   .map((e) => e.file.replace(/\.mp4$/, '.gif'))
   .filter((f) => existsSync(path.join(ROOT, 'public/videos', f)))
   .reduce((s, f) => s + statSync(path.join(ROOT, 'public/videos', f)).size, 0)
-check('정적: GIF 3개 합계 26MB 이하(480px·bayer2 고화질)', gifTotalBytes <= 26 * 1024 * 1024, `${(gifTotalBytes / 1024 / 1024).toFixed(2)} MiB`)
+check('정적: GIF 합계 26MB 이하', gifTotalBytes <= 26 * 1024 * 1024, `${(gifTotalBytes / 1024 / 1024).toFixed(2)} MiB`)
 // 미니앱 업로드 제한: .mp4는 올릴 수 없고, 나머지 파일(html·js·css·webp·gif·svg) 합계 30,720KB 이하·개당 5,120KB 이하
 const distDir = path.join(ROOT, 'dist')
 if (existsSync(distDir)) {
@@ -104,15 +104,8 @@ if (existsSync(distDir)) {
   check('정적: 미니앱 업로드 대상(mp4 제외) 합계 30,720KB 이하·개당 5,120KB 이하', false, 'dist 없음 — 먼저 npm run build')
 }
 
-const CATALOG_VIDEO_IDS = [
-  'tesla-model-y-juniper',
-  'tesla-model-y-lr',
-  'tesla-model-y-rwd',
-]
-const CARD_VIDEO_FILES = {
-  'tesla-model-y-juniper': 'hero-model-y.mp4',
-  'tesla-model-y-lr': 'tesla-model-y-lr-2023.mp4',
-}
+const CATALOG_VIDEO_IDS = videoEntries.map((e) => e.id)
+const CARD_VIDEO_FILES = Object.fromEntries(videoEntries.map((e) => [e.id, e.file]))
 
 async function waitForServer(url, timeoutMs = 20000) {
   const start = Date.now()
@@ -233,7 +226,7 @@ try {
   const broken = imgStatus.filter((i) => !i.ok && i.src)
   check('홈: 로드된 이미지 깨짐 없음', broken.length === 0, broken.map((b) => b.src).join(', '))
 
-  // 3대 EV 전 차종 카드 주행 영상 — 일반 웹(HEAD 200)에서는 <video> 고화질 .mp4 재생
+  // 영상이 있는 모든 차의 카드 주행 영상 — 일반 웹(HEAD 200)에서는 <video> 고화질 .mp4 재생
   await page
     .waitForFunction((ids) => ids.every((id) => !!document.querySelector(`[data-testid="car-video-${id}"]`)), CATALOG_VIDEO_IDS, { timeout: 8000 })
     .catch(() => {})
@@ -259,17 +252,17 @@ try {
     return out
   }, CATALOG_VIDEO_IDS)
   check(
-    '카드: 3대 EV 전 차종 <video> 주행 영상 렌더',
+    '카드: 영상이 있는 모든 차 <video> 주행 영상 렌더',
     CATALOG_VIDEO_IDS.every((id) => cardVideos[id] && cardVideos[id].isVideo),
     Object.entries(cardVideos)
       .filter(([, v]) => !v || !v.isVideo)
       .map(([id, v]) => `${id}:${v ? v.gif : 'none'}`)
-      .join(', ') || '3/3 video',
+      .join(', ') || `${CATALOG_VIDEO_IDS.length}대 video`,
   )
   const expectedCardSrc = (id) => `/videos/${CARD_VIDEO_FILES[id] || `${id}.mp4`}`
   check(
     '카드: 차종별 서로 다른 .mp4 클립 연결',
-    CATALOG_VIDEO_IDS.every((id) => cardVideos[id]?.isVideo && cardVideos[id].src.endsWith(expectedCardSrc(id))) && new Set(CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src)).size === 3,
+    CATALOG_VIDEO_IDS.every((id) => cardVideos[id]?.isVideo && cardVideos[id].src.endsWith(expectedCardSrc(id))) && new Set(CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src)).size === CATALOG_VIDEO_IDS.length,
     CATALOG_VIDEO_IDS.map((id) => cardVideos[id]?.src?.split('/').pop()).join(','),
   )
   check(
@@ -278,7 +271,7 @@ try {
       const v = cardVideos[id]
       return v && v.isVideo && v.muted && v.loop && v.playsInline && v.poster.includes('/images/')
     }),
-    '3/3',
+    `${CATALOG_VIDEO_IDS.length}대`,
   )
   check(
     '카드: <video> 메타데이터 로드(readyState ≥ 1)',
@@ -319,6 +312,17 @@ try {
   await page.click('[data-testid="hero-prev"]')
   await page.click('[data-testid="hero-prev"]')
   check('히어로: 이전으로 돌면 마지막', (await counter()) === `${heroIds.length} / ${heroIds.length}`)
+  for (const width of [768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const fit = await page.evaluate(() => {
+      const hero = document.querySelector('[data-testid="hero-slider"]')
+      const box = document.querySelector('[data-testid="hero-auto"]').parentElement.getBoundingClientRect()
+      const tabs = [...document.querySelectorAll('[data-testid^="hero-tab-"]')].map((t) => t.getBoundingClientRect())
+      return { scroll: hero.scrollLeft, over: hero.scrollWidth - hero.clientWidth, right: box.right <= window.innerWidth, clear: tabs.every((t) => t.left >= 0 && t.right <= box.left) }
+    })
+    check(`히어로: 차량 버튼이 넘치지 않음 (${width}px)`, fit.scroll === 0 && fit.over <= 0 && fit.right && fit.clear, JSON.stringify(fit))
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   const autoLabel = await page.getAttribute('[data-testid="hero-auto"]', 'aria-label')
   await page.click('[data-testid="hero-auto"]')
   check('히어로: 자동 넘김 멈추기', autoLabel !== (await page.getAttribute('[data-testid="hero-auto"]', 'aria-label')))
@@ -333,7 +337,7 @@ try {
   check('히어로: Model Y 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-juniper'] && heroVideos['tesla-model-y-juniper'].isVideo && heroVideos['tesla-model-y-juniper'].src.includes('/videos/hero-model-y.mp4') && heroVideos['tesla-model-y-juniper'].poster.includes('hero-model-y-poster.webp'), JSON.stringify(heroVideos['tesla-model-y-juniper']))
   check('히어로: Model Y RWD·Model Y 롱레인지 주행 영상 <video> 적용', !!heroVideos['tesla-model-y-rwd'] && !!heroVideos['tesla-model-y-lr'] && heroVideos['tesla-model-y-rwd'].src.includes('/videos/tesla-model-y-rwd.mp4') && heroVideos['tesla-model-y-lr'].src.includes('/videos/tesla-model-y-lr-2023.mp4') && heroVideos['tesla-model-y-rwd'].poster.includes('tesla-model-y-rwd-poster.webp') && heroVideos['tesla-model-y-lr'].poster.includes('tesla-model-y-lr-2023-poster.webp'), JSON.stringify(heroVideos))
   check('히어로: <video> muted·loop·playsInline 속성', Object.values(heroVideos).every((v) => v && v.muted && v.loop && v.playsInline), JSON.stringify(Object.fromEntries(Object.entries(heroVideos).map(([k, v]) => [k, v && { m: v.muted, l: v.loop, p: v.playsInline }]))))
-  check('히어로: 슬라이드별 영상 3개 서로 다름', new Set(Object.values(heroVideos).map((v) => v && v.src)).size === 3, Object.values(heroVideos).map((v) => v && v.src.split('/').pop()).join(','))
+  check('히어로: 슬라이드별 영상 서로 다름', new Set(Object.values(heroVideos).map((v) => v && v.src)).size === Object.keys(heroVideos).length, Object.values(heroVideos).map((v) => v && v.src.split('/').pop()).join(','))
   check('브랜드: 이전 브랜드명(MY GARAGE) 잔재 없음(상세)', !(await page.evaluate(() => document.body.innerText.includes('MY GARAGE') || document.body.innerHTML.includes('마이개러지'))))
   const detailBody = await page.textContent('[data-testid="car-detail"]')
   check('상세: 차량 정보(국내 인증 468km·19인치)', ['차량 정보', '1회 충전 거리', '468km', '국내 인증, 19인치 휠 기준', '듀얼모터'].every((k) => detailBody.includes(k)))
@@ -803,7 +807,7 @@ try {
       firstGif: document.querySelector(`[data-testid="car-gif-${ids[0]}"]`)?.currentSrc || '',
       heroGif: document.querySelector('[data-testid="hero-slide-tesla-model-y-juniper"] img')?.currentSrc || '',
     }), CATALOG_VIDEO_IDS)
-    check('미니앱 시뮬레이션: .mp4 없을 때 EV 3대 전 차종 GIF로 대체', simState.gifs === 3 && simState.videos === 0, JSON.stringify(simState))
+    check('미니앱 시뮬레이션: .mp4 없을 때 영상이 있는 모든 차 GIF로 대체', simState.gifs === CATALOG_VIDEO_IDS.length && simState.videos === 0, JSON.stringify(simState))
     check('미니앱 시뮬레이션: GIF src가 같은 차종 .gif 경로', simState.firstGif.endsWith('/videos/hero-model-y.gif') && simState.heroGif.endsWith('/videos/hero-model-y.gif'), `${simState.firstGif} | ${simState.heroGif}`)
     for (const el of await sim.locator('[data-testid="car-grid"] article').all()) { await el.scrollIntoViewIfNeeded(); await sim.waitForTimeout(80) }
     await sim.waitForLoadState('networkidle')
@@ -823,7 +827,7 @@ try {
   check('모바일: 히어로 슬라이더 + CTA 보임', await m.isVisible('[data-testid="hero-detail-tesla-model-y-juniper"]'))
   check('모바일: 전체 카드', (await cardIds(m)).length === CARS.length)
   await m.waitForTimeout(600)
-  check('모바일: EV 차량 카드 3대 주행 영상(<video>) 렌더', (await m.locator('[data-testid^="car-video-"]').count()) === 3, `videos=${await m.locator('[data-testid^="car-video-"]').count()}`)
+  check('모바일: 영상이 있는 모든 차 카드 주행 영상(<video>) 렌더', (await m.locator('[data-testid^="car-video-"]').count()) === CATALOG_VIDEO_IDS.length, `videos=${await m.locator('[data-testid^="car-video-"]').count()}`)
   check('모바일: 히어로 <video> 로드', await m.evaluate(() => !!document.querySelector('[data-testid="hero-video-tesla-model-y-juniper"]')))
   await m.click('[data-testid="open-filters"]')
   await m.waitForSelector('[data-testid="filters-sheet"]')

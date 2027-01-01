@@ -90,7 +90,15 @@
 
 - `public/videos/hero-model-y.*`: 주니퍼 실차 사진 `juniper-front-34-dllu-3840.jpg`, `juniper-front-low-dllu-3840.jpg`(Dllu, CC BY-SA 4.0)를 참고 이미지로 생성한 해안도로 주행 장면(1080p). 반복 재생이 이어지도록 끝부분을 처음과 겹쳐 편집
 - `public/videos/tesla-model-y-lr-2023.*`, `public/videos/tesla-model-y-rwd.*`: AI 생성 예시
-- 후처리(주니퍼 제외): 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간
+- 위 두 영상의 후처리: 720p 24fps 원본을 1080p 48fps로 업스케일·프레임 보간
+- `public/videos/hyundai-ioniq-5.*`, `public/images/hyundai-ioniq-5-poster.webp`: 위 목록의 `hyundai-ioniq-5-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/hyundai-ioniq-6.*`, `public/images/hyundai-ioniq-6-poster.webp`: 위 목록의 `hyundai-ioniq-6-1.webp` 원본 사진(Benespit, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/kia-ev6.*`, `public/images/kia-ev6-poster.webp`: 위 목록의 `kia-ev6-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/kia-ev9.*`, `public/images/kia-ev9-poster.webp`: 위 목록의 `kia-ev9-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/bmw-i4.*`, `public/images/bmw-i4-poster.webp`: 위 목록의 `bmw-i4-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/mercedes-eqe.*`, `public/images/mercedes-eqe-poster.webp`: 위 목록의 `mercedes-eqe-1.webp` 원본 사진(Damian B Oh, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- `public/videos/polestar-4.*`, `public/images/polestar-4-poster.webp`: 위 목록의 `polestar-4-1.webp` 원본 사진(JustAnotherCarDesigner, CC BY-SA 4.0)에서 차를 오려 번호판을 지우고, 배경·빛·움직임을 AI로 만든 주행 장면. CC BY-SA 4.0으로 제공
+- 위 일곱 영상의 제작: 로컬 컴퓨터에서 ComfyUI로 Wan 2.2(Apache 2.0) 모델을 돌려 720p로 만든 뒤 Real-ESRGAN으로 1080p, RIFE로 48fps로 후처리. 실제로 촬영한 영상이 아님
 
 ## 브랜드 로고
 

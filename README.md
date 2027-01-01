@@ -16,7 +16,7 @@
 - 글꼴: Pretendard(OFL) — 패키지에 포함해 빌드하므로 외부 CDN 없음
 - 아이콘: 인라인 SVG (`src/components/Icons.jsx`) — 외부 CDN 없음
 - 이미지: `public/images/*.webp` (실차 사진 + `-thumb.webp` 작은 사진 + 영상 첫 장면, 출처는 `CREDITS.md` → 사이트의 `#/credits`)
-- 영상: `public/videos/*.mp4` 3개 (AI 제작 예시. 주니퍼는 1080p·24fps, 나머지는 1080p·48fps) + 미니앱용 `*.gif` 3개 (600px·128색·10fps, 개당 5,120KB 이하)
+- 영상: `public/videos/*.mp4` 10개 (AI 제작 예시. 주니퍼는 1080p·24fps, 나머지는 1080p·48fps) + 미니앱용 `*.gif` 10개 (400~600px, 개당 5,120KB 이하)
   - 일반 웹(dist에 .mp4 서빙): `fetch(clip, { method: 'HEAD' })`가 200이면 `<video muted loop playsInline>`로 고화질 .mp4 재생
   - 미니앱(.mp4 업로드 불가): HEAD 실패 → 같은 경로의 `.gif`로 자동 대체 (미니앱 업로드 대상(mp4 제외) 합계 30,720KB 이하, 개당 5,120KB 이하)
 
