@@ -33,13 +33,7 @@ export const CAR_VIDEOS = {
   'tesla-model-y-juniper': './videos/hero-model-y.mp4',
   'tesla-model-y-lr': './videos/tesla-model-y-lr-2023.mp4',
   'tesla-model-y-rwd': './videos/tesla-model-y-rwd.mp4',
-  'hyundai-ioniq-5': './videos/hyundai-ioniq-5.mp4',
-  'hyundai-ioniq-6': './videos/hyundai-ioniq-6.mp4',
-  'kia-ev6': './videos/kia-ev6.mp4',
-  'kia-ev9': './videos/kia-ev9.mp4',
   'bmw-i4': './videos/bmw-i4.mp4',
-  'mercedes-eqe': './videos/mercedes-eqe.mp4',
-  'polestar-4': './videos/polestar-4.mp4',
 }
 
 // 영상이 준비되기 전에 보이는 화면 — 각 영상의 첫 장면이라 재생이 시작돼도 화면이 튀지 않습니다.
